@@ -18,9 +18,14 @@ type Config struct {
 
 var errNoConfig = errors.New("No settings: log in with the addon and /reload first")
 
-// readConfig takes the newest saved variables of all accounts. addon is the GuildyGear folder: <game>/Interface/AddOns/GuildyGear.
+// readConfig takes the newest saved variables of all accounts. addon is the folder this app is in: <game>/Interface/AddOns/GuildyGear-K5.
+// The game names the file after that folder; GuildyGear.lua is from before the addon was renamed.
 func readConfig(addon string) (*Config, error) {
-	files, _ := filepath.Glob(filepath.Join(addon, "..", "..", "..", "WTF", "Account", "*", "SavedVariables", "GuildyGear.lua"))
+	var files []string
+	for _, name := range []string{"GuildyGear-K5.lua", "GuildyGear.lua"} {
+		found, _ := filepath.Glob(filepath.Join(addon, "..", "..", "..", "WTF", "Account", "*", "SavedVariables", name))
+		files = append(files, found...)
+	}
 	var best *Config
 	var newest int64
 	for _, file := range files {

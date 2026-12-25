@@ -14,7 +14,7 @@ local TEMPORARY = { [11122] = true, [25653] = true, [6256] = true, [6365] = true
 
 function GG.now() return GetServerTime and GetServerTime() or time() end
 
-function GG.say(text) DEFAULT_CHAT_FRAME:AddMessage("|cff40a0ffGuildyGear|r " .. text) end
+function GG.say(text) DEFAULT_CHAT_FRAME:AddMessage("|cff40a0ffGuildyGear-K5|r " .. text) end
 
 function GG.split(text, separator)
   local out, from = {}, 1

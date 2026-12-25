@@ -1,4 +1,4 @@
-# Makes the font of the window, addon/GuildyGear/Media/Text.ttf: Roboto, a little narrow and semibold (Open Font License, Media/Text.txt).
+# Makes the font of the window, addon/GuildyGear-K5/Media/Text.ttf: Roboto, a little narrow and semibold (Open Font License, Media/Text.txt).
 # npm pack @fontsource-variable/roboto, unpack it, then: python tools/font.py <package folder> <out.ttf> [width 87] [weight 600]. Needs fonttools and brotli.
 # Latin, accents and Cyrillic, for names; without the tables the game doesn't use.
 import os, sys, tempfile

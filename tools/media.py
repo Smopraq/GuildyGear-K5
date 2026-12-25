@@ -1,7 +1,7 @@
-# Draws the few grey textures that give the window its depth (addon/GuildyGear/Media), and the same as PNG for the previews in tests.
+# Draws the few grey textures that give the window its depth (addon/GuildyGear-K5/Media), and the same as PNG for the previews in tests.
 import json, math, os, struct, subprocess, tempfile
 from PIL import Image
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'addon', 'GuildyGear', 'Media')
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'addon', 'GuildyGear-K5', 'Media')
 PNG = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tests', 'data', 'media')
 
 def save(name, width, height, pixel):  # pixel(x, y) from 0 to 1, y downwards, gives (grey, alpha) from 0 to 1

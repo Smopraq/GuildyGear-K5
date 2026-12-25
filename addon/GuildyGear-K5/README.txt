@@ -1,12 +1,12 @@
-GuildyGear 2.2 - gear, sets, stats and talents of your guild, for the 1.14 client.
+GuildyGear-K5 2.2.1 - gear, sets, stats and talents of your guild, for the 1.14 client.
 
 INSTALL
-Put the GuildyGear folder in Interface\AddOns and restart the game. Type /gg to open it, or target a guildmate first.
+Put the GuildyGear-K5 folder in Interface\AddOns and restart the game. Type /gg to open it, or target a guildmate first.
 Ctrl and the mouse wheel over the window make it larger or smaller.
 
 WHERE THE DATA COMES FROM
 - Your own gear, professions and talents, shared with guildmates who have the addon.
-- Guild members you inspect, by hand or with Examiner. The addon never inspects anyone by itself.
+- Guild members you inspect, by hand or with Examiner or Examiner-K5. The addon never inspects anyone by itself.
 - The armory, when an officer runs the scanner app below. The addon passes it on in the game, so others don't need the app.
 "Accuracy" is how likely it is that someone still wears this: 100% when just seen, about a tenth less every day after. At most 70% while their talents
 are estimated, and 50% for a set nobody saw them wear.

@@ -1,5 +1,5 @@
 # What the scanner writes in the addon folder: your own guild's data
-/addon/GuildyGear/scanner/
+/addon/GuildyGear-K5/scanner/
 *.exe
 /tests/
 /dist/

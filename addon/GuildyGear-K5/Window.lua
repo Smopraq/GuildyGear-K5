@@ -17,7 +17,7 @@ local WIDE, HIGH, TOP, TALL, STEP = 678 + LIST, 600, 182, 403, 49
 -- { key, name of its button, its word in the bar (none: the picture of a class), what the mouse-over says where the word isn't the whole of it }
 local SORTS = { { "rank", "Rank", "Rank" }, { "name", "Name", "A-Z", "Name" }, { "class", "Class", nil, "Class" }, { "prof", "Prof", "Prof", "Profession" },
   { "level", "Level", "iLvl", "Item level" } }
-local FONT, GAME_FONT, FLAT = "Interface\\AddOns\\GuildyGear\\Media\\Text.ttf", "Fonts\\ARIALN.TTF", "Interface\\Buttons\\WHITE8X8"
+local FONT, GAME_FONT, FLAT = "Interface\\AddOns\\GuildyGear-K5\\Media\\Text.ttf", "Fonts\\ARIALN.TTF", "Interface\\Buttons\\WHITE8X8"
 local ACCENT = { 0.25, 0.62, 1 } -- follows the class of the selected player, see theme()
 
 -- What the sets are called per class: { role for the Stats page, talent tree whose picture is the backdrop, icon }.
@@ -682,7 +682,7 @@ local function sliced(parent, layer, sub, picture, x, y, width, height, corner, 
   for i = 1, 3 do
     for j = 1, 3 do
       local t = box(parent, layer, x + xs[i], y - ys[j], xs[i + 1] - xs[i], ys[j + 1] - ys[j], r, g, b, a)
-      t:SetTexture("Interface\\AddOns\\GuildyGear\\Media\\" .. picture)
+      t:SetTexture("Interface\\AddOns\\GuildyGear-K5\\Media\\" .. picture)
       t:SetTexCoord(uv[i], uv[i + 1], uv[j], uv[j + 1])
       t:SetDrawLayer(layer, sub)
       list[#list + 1] = t
@@ -741,7 +741,7 @@ end
 local function iconTile(parent, layer, x, y, size, rim)
   local function layered(sub, picture, grow, dx, dy, r, g, b, a)
     local t = box(parent, layer, x - grow + dx, y + grow - dy, size + 2 * grow, size + 2 * grow, r, g, b, a)
-    if picture then t:SetTexture("Interface\\AddOns\\GuildyGear\\Media\\" .. picture) end
+    if picture then t:SetTexture("Interface\\AddOns\\GuildyGear-K5\\Media\\" .. picture) end
     t:SetDrawLayer(layer, sub)
     return t
   end
@@ -753,7 +753,7 @@ local function iconTile(parent, layer, x, y, size, rim)
   tile.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
   if parent.CreateMaskTexture then
     local mask = parent:CreateMaskTexture()
-    mask:SetTexture("Interface\\AddOns\\GuildyGear\\Media\\Icon", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+    mask:SetTexture("Interface\\AddOns\\GuildyGear-K5\\Media\\Icon", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
     mask:SetPoint("TOPLEFT", parent, "TOPLEFT", x, y)
     mask:SetWidth(size)
     mask:SetHeight(size)
@@ -771,7 +771,7 @@ end
 local GLYPHS = { "users", "eye", "globe", "timer", "activity", "crown", "calendar", "back", "gear", "close", "search", "swords", "again", "shield", "clock", "data", "right", "down", "letters", "wand", "hammer", "bars" }
 local function glyph(parent, layer, name, x, y, size, r, g, b)
   local t = box(parent, layer, x, y, size, size, r or 0.84, g or 0.86, b or 0.9)
-  t:SetTexture("Interface\\AddOns\\GuildyGear\\Media\\Glyphs")
+  t:SetTexture("Interface\\AddOns\\GuildyGear-K5\\Media\\Glyphs")
   for i, n in ipairs(GLYPHS) do
     if n == name then
       local column, row = (i - 1) % 8, math.floor((i - 1) / 8)
@@ -1486,7 +1486,7 @@ open = function(text)
   for _, m in ipairs(GG.members()) do
     if string.lower(m.name) == string.lower(text) then choose(m); text = "" end
   end
-  ui.guild:SetText("GuildyGear   " .. color(HUE.soft, GG.guildName()))
+  ui.guild:SetText("GuildyGear-K5   " .. color(HUE.soft, GG.guildName()))
   ui.frame:Show()
   ui.search:SetText(text)
   ui.showHint(false)

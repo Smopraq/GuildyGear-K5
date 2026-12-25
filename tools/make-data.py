@@ -1,4 +1,4 @@
-# Makes addon/GuildyGear/GameData.lua: the few things the game doesn't tell an addon.
+# Makes addon/GuildyGear-K5/GameData.lua: the few things the game doesn't tell an addon.
 #   python3 -I make-data.py <folder with wowsims talent trees *.json> <old StatData.lua> <out>
 # Talent trees: github.com/wowsims/classic (MIT), ui/core/talents/trees. Base stats: cmangos classic-db, through the old StatData.lua.
 import json, re, sys

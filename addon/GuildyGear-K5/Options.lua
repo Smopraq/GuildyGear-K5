@@ -249,7 +249,7 @@ local function build()
   back:SetScript("OnClick", function() GG.toggleOptions(false) end)
   local version = kit.label(panel, 11, 432, -10, 200, "RIGHT")
   version:SetTextColor(unpack(kit.soft))
-  version:SetText("GuildyGear " .. GG.VERSION)
+  version:SetText("GuildyGear-K5 " .. GG.VERSION)
 
   local window = CreateFrame("ScrollFrame", nil, panel) -- the rows lie on a page that scrolls when there are many
   window:SetPoint("TOPLEFT", panel, "TOPLEFT", 0, -38)
