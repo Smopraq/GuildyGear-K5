@@ -1,0 +1,1 @@
+-- The scanner app writes armory data here. Without the app this file stays empty.

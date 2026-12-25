@@ -1,0 +1,23 @@
+## Interface: 11402
+## Title: GuildyGear
+## Notes: Gear, sets, stats and talents of your guild. Type /gg
+## Version: 2.2
+## OptionalDeps: Examiner
+## SavedVariables: GuildyGearDB
+Libs\LibStub.lua
+Libs\LibDeflate.lua
+GameData.lua
+Enchants.lua
+Items.lua
+Fit.lua
+Store.lua
+Armory.lua
+Window.lua
+Totals.lua
+Stats.lua
+Builds.lua
+Talents.lua
+Find.lua
+Live.lua
+Sync.lua
+Options.lua
