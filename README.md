@@ -10,7 +10,7 @@ For World of Warcraft Classic Era 1.14.2, made for Kronos.
 
 ## Install
 
-1. Download [GuildyGear-K5-2.2.2.zip](https://github.com/Smopraq/GuildyGear-K5/releases/download/v2.2.2/GuildyGear-K5-2.2.2.zip).
+1. Download [GuildyGear-K5-2.2.3.zip](https://github.com/Smopraq/GuildyGear-K5/releases/download/v2.2.3/GuildyGear-K5-2.2.3.zip).
 2. Close the game.
 3. Unzip into `World of Warcraft\_classic_era_\Interface\AddOns`. You should now have the folder `AddOns\GuildyGear-K5`, with `GuildyGear-K5.toc` right inside it.
 4. Start the game. On the character screen, click **AddOns** and check that GuildyGear-K5 is ticked.
