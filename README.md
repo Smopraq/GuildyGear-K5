@@ -34,7 +34,7 @@ Three ways to load your guild's gear:
 
 **Talents**
 
-![A guildmate's talents, and where popular builds show for players without the addon](docs/talents.png)
+![A guildmate's actual talents](docs/talents.png)
 
 **Weapons they wore or picked up**
 
