@@ -2,6 +2,8 @@
 
 See what everyone in your guild is wearing, without inspecting them one by one.
 
+![A guildmate's gear: how sure it is, their sets, missing enchants, talents and stats](docs/gear.png)
+
 Pick a guildmate and you see:
 
 - their gear, item level and stats
@@ -11,8 +13,6 @@ Pick a guildmate and you see:
 - weapons and other items they wore or picked up before
 
 For World of Warcraft Classic Era 1.14.2, made for Kronos.
-
-![A guildmate's gear, stats and missing enchants](docs/gear.png)
 
 ## Install
 
@@ -32,6 +32,25 @@ Three ways to load your guild's gear:
 
 ## In-game controls
 
+**Talents**
+
+![A guildmate's talents, and where popular builds show for players without the addon](docs/talents.png)
+
+**Weapons they wore or picked up**
+
+![The weapons a guildmate wore or picked up, with DPS, damage and speed](docs/weapons.png)
+
+**Their other items for a slot**
+
+![Click an item to try on something else they wore or picked up](docs/pick-a-slot.png)
+
+**Who wore or picked up an item**
+
+![Type part of an item name to see who wore it or picked it up](docs/search.png)
+
+<details>
+<summary><b>All controls</b></summary>
+
 | What you want | How |
 |---|---|
 | Open or close it | Type `/gg` |
@@ -42,25 +61,16 @@ Three ways to load your guild's gear:
 | Put everyone's professions in the guild notes | **Options**, **Notes**. Only for the guild master and the ranks they pick. This replaces the notes that are there now |
 | Make the window bigger or smaller | Hold Ctrl and scroll |
 
-**Talents**
-
-![A guildmate's talents](docs/talents.png)
-
-**Weapons they wore or picked up**
-
-![The list of a guildmate's weapons](docs/weapons.png)
-
-**Their other items for a slot**
-
-![A guildmate's other helmets](docs/pick-a-slot.png)
-
-**Who wore or picked up an item**
-
-![Everyone who wore or picked up the ring you searched for](docs/search.png)
+</details>
 
 ## Data accuracy
 
-The addon shows what was last seen, not what a player is wearing right now. Some of it is really seen (actual), and some of it is worked out by the addon (estimated):
+Shows what was last seen, not what a player wears right now. Talents and some sets are estimates.
+
+<details>
+<summary><b>What is actual, what is estimated, and when it updates</b></summary>
+
+Some of the data is really seen (actual), and some of it is worked out by the addon (estimated):
 
 | Data | Actual when | Estimated when | Where you see it |
 |---|---|---|---|
@@ -89,7 +99,11 @@ It shows how fresh the gear is: 100% when just seen, about 10% less each day aft
 - Point at the number to see when the gear was last seen, and "Talents estimated" or "Never seen worn" if that makes it lower.
 - The scanner's last read is in **Options**, **Scanner**, **Status**. The time next to **Options** at the top of the window shows how new your armory data is.
 
+</details>
+
 ## TwinStar Armory Scanner
+
+![The options, with what each one does. Under Scanner: the last scan, the ranks to scan and your raid times](docs/options.png)
 
 Loads your whole guild's gear from the [TwinStar armory](https://armory.twinstar-wow.com), also for players without the addon. It's a small Windows program that comes in the zip.
 
@@ -118,9 +132,8 @@ Tell the addon when you raid, and the scanner loads everyone's latest gear befor
 
 Use your PC's time. One hour is enough for about 200 players.
 
-![The options, with the scanner at the bottom](docs/options.png)
-
-## Update
+<details>
+<summary><b>Update</b></summary>
 
 1. Close the game. If you use the scanner, right-click its icon and choose **Close**.
 2. Unzip the new version into `AddOns` and replace all files.
@@ -130,6 +143,11 @@ Your guild's data and your settings stay.
 
 Coming from the old **GuildyGear** (without K5)? Follow the steps in the [2.2.1 release notes](https://github.com/Smopraq/GuildyGear-K5/releases/tag/v2.2.1).
 
----
+</details>
+
+<details>
+<summary><b>Credits</b></summary>
 
 The guild and players in the pictures are made up. Uses LibDeflate (Haoqian He), LibStub, Roboto, Lucide, wowsims and cmangos. Building it yourself: [SOURCE.md](SOURCE.md).
+
+</details>
