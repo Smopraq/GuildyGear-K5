@@ -67,6 +67,21 @@ The addon shows what was last seen, not what a player is wearing right now.
 - **Gear sets can be an estimate.** Some sets, such as fire resist, may be put together from items the player wore or picked up. They may never have worn that exact set, so accuracy stays at 50%. Sets with a green line were really seen worn.
 - **Item lists can be out of date.** They show items the player wore or picked up at some point, mostly from their armory history. They may not have them anymore.
 
+**When it updates**
+
+- **Guildmate with the addon:** when they change gear or talents, you usually see it within 5 minutes, if you are both online and out of combat.
+- **Inspecting:** you see their new gear a few seconds after you inspect them.
+- **Scanner:** new gear shows up after you type `/reload`.
+
+New data replaces the old, and accuracy goes back up to 100%. Players without the addon stay at 70% at most, because their talents are still an estimate.
+
+**Where you see it**
+
+- **Accuracy** is at the top right of the player's page, under the item level ([see the first picture](docs/gear.png)). Green is 80% or higher, amber is 50 to 79%, red is lower.
+- Point at the number to see when the gear was last seen, and "Talents estimated" or "Never seen worn" if that makes it lower.
+- A green line like `31/0/20 Synced 24 Dec 22:08` under the player's name means those are their real talents.
+- The scanner's last read is in **Options**, **Scanner**, **Status**. The time next to **Options** at the top of the window shows how new your armory data is.
+
 ## TwinStar Armory Scanner
 
 Loads your whole guild's gear from the [TwinStar armory](https://armory.twinstar-wow.com), also for players without the addon. It's a small Windows program that comes in the zip.
