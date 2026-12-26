@@ -24,13 +24,13 @@ For World of Warcraft Classic Era 1.14.2, made for Kronos.
 
 ## Data sources
 
-GuildyGear gets its data from three places:
+You have to be in a guild. Your own gear shows up by itself. For the others:
 
-- **Guildmates with the addon:** share their gear, talents and professions automatically.
-- **Inspecting:** guildmates you inspect are saved and shared. Works with the normal inspect window and [Examiner-K5](https://github.com/Smopraq/Examiner-K5).
-- **TwinStar armory:** the [TwinStar Armory Scanner](#twinstar-armory-scanner) loads the whole guild, also players without the addon.
+- **Ask guildmates to install it too.** You then share gear, talents and professions automatically.
+- **Inspect guildmates.** What you see is saved and shared. This works with the normal inspect window and with [Examiner-K5](https://github.com/Smopraq/Examiner-K5).
+- **Or load everyone at once** with the [TwinStar Armory Scanner](#twinstar-armory-scanner).
 
-Talents are exact for players with the addon. For others it shows popular builds.
+Talents are exact for players who have the addon. For everyone else you see popular builds.
 
 ## Use it
 
