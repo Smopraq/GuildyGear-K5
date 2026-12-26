@@ -2,7 +2,7 @@
 
 See what everyone in your guild is wearing, without inspecting them one by one.
 
-![A guildmate's gear: the set they were seen wearing, estimated sets, how sure it is and missing enchants](docs/gear.png)
+![A guildmate's gear: the set they were seen wearing, estimated sets, how accurate it is and missing enchants](docs/gear.png)
 
 Pick a guildmate and you see:
 
