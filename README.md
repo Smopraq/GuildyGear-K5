@@ -8,7 +8,7 @@ Pick a guildmate and you see:
 - which enchants are missing
 - their talents and professions
 - their other sets, such as fire resist
-- the weapons and other pieces they own
+- weapons and other items they wore or picked up before
 
 For World of Warcraft Classic Era 1.14.2, made for Kronos.
 
@@ -30,8 +30,6 @@ Three ways to load your guild's gear:
 - **Inspect guildmates.** The addon saves the gear of everyone you inspect and shares it with the guild. This works with the normal inspect window and with [Examiner-K5](https://github.com/Smopraq/Examiner-K5).
 - **Run the [TwinStar Armory Scanner](#twinstar-armory-scanner).** This small Windows program comes with the addon. It reads your guildmates' gear from the TwinStar armory website, so they don't need the addon.
 
-Talents are exact for players who have the addon. For everyone else the addon shows popular builds as an estimate.
-
 ## In-game controls
 
 | What you want | How |
@@ -39,8 +37,8 @@ Talents are exact for players who have the addon. For everyone else the addon sh
 | Open or close it | Type `/gg` |
 | Go straight to a player | Target them and type `/gg`, or type `/gg name` |
 | See only your raid | Click **Raid** |
-| See what else they own for a slot | Click the item |
-| Find who has an item | Type its name in **Search** |
+| See their other items for a slot | Click the item |
+| Find who wore or picked up an item | Type its name in **Search** |
 | Put everyone's professions in the guild notes | **Options**, **Notes**. Only for the guild master and the ranks they pick. This replaces the notes that are there now |
 | Make the window bigger or smaller | Hold Ctrl and scroll |
 
@@ -48,17 +46,26 @@ Talents are exact for players who have the addon. For everyone else the addon sh
 
 ![A guildmate's talents](docs/talents.png)
 
-**Weapons they own**
+**Weapons they wore or picked up**
 
-![The list of weapons a guildmate owns](docs/weapons.png)
+![The list of a guildmate's weapons](docs/weapons.png)
 
-**Other items they own for a slot**
+**Their other items for a slot**
 
-![Other helmets a guildmate owns](docs/pick-a-slot.png)
+![A guildmate's other helmets](docs/pick-a-slot.png)
 
-**Who has an item**
+**Who wore or picked up an item**
 
-![Everyone who has the ring you searched for](docs/search.png)
+![Everyone who wore or picked up the ring you searched for](docs/search.png)
+
+## Data accuracy
+
+The addon shows what was last seen, not what a player is wearing right now.
+
+- **Gear is saved.** You see the gear from the last scan, inspect or share. The **Accuracy** number shows how fresh it is: 100% when just seen, about 10% less each day after that.
+- **Talents can be an estimate.** They are real only for players who have the addon. For everyone else the addon picks a popular build that fits their gear, and accuracy stays at 70% or lower.
+- **Gear sets can be an estimate.** Some sets, such as fire resist, may be put together from items the player wore or picked up. They may never have worn that exact set, so accuracy stays at 50%. Sets with a green line were really seen worn.
+- **Item lists can be out of date.** They show items the player wore or picked up at some point, mostly from their armory history. They may not have them anymore.
 
 ## TwinStar Armory Scanner
 
