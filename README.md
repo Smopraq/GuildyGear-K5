@@ -1,54 +1,93 @@
 # GuildyGear-K5
 
-Your guild's gear, sets, stats and talents in one window. For WoW 1.14.2 on Kronos.
+See what everyone in your guild is wearing, without inspecting them one by one.
 
-![A player's gear, stats and enchants](docs/gear.png)
+Pick a guildmate and you see:
+
+- their gear, item level and stats
+- which enchants are missing
+- their talents and professions
+- their other sets, such as fire resist
+- the weapons and other pieces they own
+
+For World of Warcraft Classic Era 1.14.2, made for Kronos.
+
+![A guildmate's gear, stats and missing enchants](docs/gear.png)
 
 ## Install
 
-1. Download `GuildyGear-K5-2.2.1.zip` from [Releases](https://github.com/Smopraq/GuildyGear-K5/releases).
-2. Unzip it into `Interface\AddOns`.
-3. Restart the game.
-4. Type `/gg`.
+1. Download [GuildyGear-K5-2.2.1.zip](https://github.com/Smopraq/GuildyGear-K5/releases/download/v2.2.1/GuildyGear-K5-2.2.1.zip).
+2. Close the game.
+3. Unzip into `World of Warcraft\_classic_era_\Interface\AddOns`. You should now have the folder `AddOns\GuildyGear-K5`, with `GuildyGear-K5.toc` right inside it.
+4. Start the game. On the character screen, click **AddOns** and check that GuildyGear-K5 is ticked.
+5. Log in and type `/gg`.
 
-It starts empty. It fills up from guildmates with the addon and from players you inspect.
+## Fill it with your guild
 
-## Whole guild from the armory
+You have to be in a guild. Your own gear shows up by itself. For the others:
 
-One officer does this (Guild Leader or the two ranks below):
+- **Ask guildmates to install it too.** You then share gear, talents and professions automatically.
+- **Inspect guildmates.** What you see is saved and shared. This works with the normal inspect window and with [Examiner-K5](https://github.com/Smopraq/Examiner-K5).
+- **Or load everyone at once** with the scanner, [see below](#load-the-whole-guild-at-once).
 
-1. Log in once, set ranks and raid times under **Options**, type `/reload`.
-2. Run `GuildyGear Scanner.exe` from the addon folder.
-3. Type `/reload` later to see what it found.
+Talents are exact for players who have the addon. For everyone else you see popular builds.
 
-The rest of the guild gets it in the game.
+## Use it
 
-## Update
-
-Unzip over the old folder, but keep your own `Armory.lua`.
-
-## Pictures
-
-Made-up guild and players.
+| To do this | Do this |
+|---|---|
+| Open or close it | Type `/gg` |
+| Go straight to a player | Target them and type `/gg`, or type `/gg name` |
+| See only your raid | Click **Raid** |
+| See what else they own for a slot | Click the item |
+| Find who has an item | Type its name in **Search** |
+| Put everyone's professions in the guild notes | **Options**, **Notes**. For the Guild Leader and the ranks they pick; it replaces the old notes |
+| Make the window bigger or smaller | Hold Ctrl and scroll |
 
 **Talents**
 
-![The talents page](docs/talents.png)
+![A guildmate's talents](docs/talents.png)
 
-**Weapons**
+**Weapons they own**
 
-![The weapons tab](docs/weapons.png)
+![The list of weapons a guildmate owns](docs/weapons.png)
 
-**Everything they own for a slot**
+**Other items they own for a slot**
 
-![The list of owned items for a slot](docs/pick-a-slot.png)
+![Other helmets a guildmate owns](docs/pick-a-slot.png)
 
 **Who has an item**
 
-![Searching for an item](docs/search.png)
+![Everyone who has the ring you searched for](docs/search.png)
 
-## Credits
+## Load the whole guild at once
 
-LibDeflate (Haoqian He), LibStub, Roboto, Lucide, wowsims, cmangos.
+The zip has a small Windows program, **GuildyGear Scanner**. It looks up your guildmates on the Kronos armory website, so you get their gear even if they don't have the addon.
 
-Building it yourself: [SOURCE.md](SOURCE.md).
+Only one person needs to run it: the Guild Leader, or someone in the two ranks below. The addon passes the result on to everyone else.
+
+1. In the game, type `/gg` and click **Options**. Under **Scanner**, pick the ranks to load and fill in your raid times.
+2. Type `/reload`. This saves your choices.
+3. Open the `AddOns\GuildyGear-K5` folder and double-click `GuildyGear Scanner.exe`. No window opens. You get an icon next to the Windows clock.
+4. Right-click the icon and choose **Scan** to load everyone now. 70 players take at least 10 minutes.
+5. Type `/reload` in the game to see them.
+
+Leave it running and it keeps the gear up to date: one player every 3 minutes, and everyone in the hour before a raid. Type `/reload` to see what's new.
+
+A green dot on the icon means it's reading. A red icon means something is wrong: point at it to see what.
+
+![The options, with the scanner at the bottom](docs/options.png)
+
+## Update
+
+1. Close the game. If you use the scanner, right-click its icon and choose **Close**.
+2. Unzip the new version into `AddOns` and replace all files.
+3. Start the game, and the scanner if you use it.
+
+Your guild's data and your settings stay.
+
+Coming from the old **GuildyGear** (without K5)? Follow the steps in the [2.2.1 release notes](https://github.com/Smopraq/GuildyGear-K5/releases/tag/v2.2.1).
+
+---
+
+The guild and players in the pictures are made up. Uses LibDeflate (Haoqian He), LibStub, Roboto, Lucide, wowsims and cmangos. Building it yourself: [SOURCE.md](SOURCE.md).
