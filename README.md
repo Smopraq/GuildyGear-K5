@@ -26,22 +26,22 @@ For World of Warcraft Classic Era 1.14.2, made for Kronos.
 
 Three ways to load your guild's gear:
 
-- **Ask guildmates to install it too.** You then share gear, talents and professions automatically.
-- **Inspect guildmates.** What you see is saved and shared. This works with the normal inspect window and with [Examiner-K5](https://github.com/Smopraq/Examiner-K5).
+- **Ask your guildmates to install the addon.** Everyone who has it shares their gear, talents and professions with the guild automatically.
+- **Inspect guildmates.** The addon saves the gear of everyone you inspect and shares it with the guild. This works with the normal inspect window and with [Examiner-K5](https://github.com/Smopraq/Examiner-K5).
 - **Run the [TwinStar Armory Scanner](#twinstar-armory-scanner).** This small Windows program comes with the addon. It reads your guildmates' gear from the TwinStar armory website, so they don't need the addon.
 
-Talents are exact for players who have the addon. For everyone else you see popular builds.
+Talents are exact for players who have the addon. For everyone else the addon shows popular builds as an estimate.
 
-## Use it
+## How to use it
 
-| To do this | Do this |
+| What you want | How |
 |---|---|
 | Open or close it | Type `/gg` |
 | Go straight to a player | Target them and type `/gg`, or type `/gg name` |
 | See only your raid | Click **Raid** |
 | See what else they own for a slot | Click the item |
 | Find who has an item | Type its name in **Search** |
-| Put everyone's professions in the guild notes | **Options**, **Notes**. For the Guild Leader and the ranks they pick; it replaces the old notes |
+| Put everyone's professions in the guild notes | **Options**, **Notes**. Only for the guild master and the ranks they pick. This replaces the notes that are there now |
 | Make the window bigger or smaller | Hold Ctrl and scroll |
 
 **Talents**
@@ -64,12 +64,12 @@ Talents are exact for players who have the addon. For everyone else you see popu
 
 Loads your whole guild's gear from the [TwinStar armory](https://armory.twinstar-wow.com), also for players without the addon. It's a small Windows program that comes in the zip.
 
-Only one person needs to run it: the Guild Leader, or someone in the two ranks below. The addon passes the result on to everyone else.
+Only one person needs to run it: the guild master, or someone in the two ranks below. The addon passes the result on to everyone else.
 
 1. In the game, type `/gg` and click **Options**. Under **Scanner**, pick the ranks to load and fill in your raid times.
 2. Type `/reload`. This saves your choices.
 3. Open the `AddOns\GuildyGear-K5` folder and double-click `GuildyGear Scanner.exe`. No window opens. You get an icon next to the Windows clock.
-4. Right-click the icon and choose **Scan** to load everyone now. 70 players take at least 10 minutes.
+4. Right-click the icon and choose **Scan** to load everyone now. This takes at least 10 minutes for 70 players.
 5. Type `/reload` in the game to see them.
 
 Leave it running and it keeps the gear up to date: one player every 3 minutes, and everyone in the hour before a raid. Type `/reload` to see what's new.
