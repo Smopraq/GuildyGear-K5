@@ -114,6 +114,19 @@ local function under(x, y) -- the smallest one there; what lies on top hides wha
   return best
 end
 
+-- The last thing pointed at, where it is now: a list can scroll or fill under the mouse. Nil when it is gone.
+local function still(last)
+  local best, off
+  for i, e in ipairs(found) do
+    local hidden = covers and i < covers.from and within(e.x + e.w / 2, e.y + e.h / 2, covers)
+    if e.words == last.words and not hidden then
+      local d = math.abs(e.x - last.x) + math.abs(e.y - last.y) + math.abs(e.w - last.w) + math.abs(e.h - last.h)
+      if not best or d < off then best, off = e, d end
+    end
+  end
+  return best
+end
+
 -- Where the label goes: beside something small, above or below something wide, always inside the window.
 local function side(e, width, tall)
   local W, H = kit.frame:GetWidth(), kit.frame:GetHeight()
@@ -196,13 +209,16 @@ local function follow(elapsed)
   local x, y = GetCursorPosition()
   x, y = x / scale - kit.frame:GetLeft(), kit.frame:GetTop() - y / scale
   help.wait = help.wait - elapsed
-  if help.wait <= 0 then help.under, help.wait = under(x, y), 0.03 end -- often enough to feel at once
-  local e = help.under
-  if e then help.pointed = true
-  else -- nothing to explain there
-    local bx, by, bw, bh = place(button)
-    e = { x = bx, y = by, w = bw, h = bh, hue = "other", words = help.pointed and "Click to close" or "Point at anything" }
+  local bx, by, bw, bh = place(button)
+  local close = { x = bx, y = by, w = bw, h = bh, hue = "other", words = help.pointed and "Click to close" or "Point at anything" }
+  if help.wait <= 0 then -- often enough to feel at once
+    help.wait = 0.03
+    local e = under(x, y)
+    if e then help.pointed = true
+    elseif help.under and not within(x, y, close) then e = still(help.under) end -- between two things the last one stays lit
+    help.under = e
   end
+  local e = help.under or close
   if not same(e, help.at) then
     local again = help.at and help.at.words == e.words and not help.lit
     help.at, help.lit = e, not again and 0 or help.lit
@@ -267,7 +283,7 @@ function GG.toggleHelp(on)
     return
   end
   GameTooltip:Hide()
-  help.off, help.at, help.r, help.lit, help.pointed, help.shade, help.wait = nil, nil, nil, nil, nil, 0, 0
+  help.off, help.at, help.under, help.r, help.lit, help.pointed, help.shade, help.wait = nil, nil, nil, nil, nil, nil, 0, 0
   help:EnableMouse(true)
   help:SetAlpha(0)
   help:Show()

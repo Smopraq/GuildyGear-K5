@@ -1,4 +1,4 @@
-GuildyGear-K5 2.2.2 - gear, sets, stats and talents of your guild, for the 1.14 client.
+GuildyGear-K5 2.2.3 - gear, sets, stats and talents of your guild, for the 1.14 client.
 
 INSTALL
 Put the GuildyGear-K5 folder in Interface\AddOns and restart the game. Type /gg to open it, or target a guildmate first.
