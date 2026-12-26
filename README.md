@@ -28,7 +28,7 @@ You have to be in a guild. Your own gear shows up by itself. For the others:
 
 - **Ask guildmates to install it too.** You then share gear, talents and professions automatically.
 - **Inspect guildmates.** What you see is saved and shared. This works with the normal inspect window and with [Examiner-K5](https://github.com/Smopraq/Examiner-K5).
-- **Or load everyone at once** with the scanner, [see below](#load-the-whole-guild-at-once).
+- **Or load everyone at once** with the [TwinStar Armory Scanner](#twinstar-armory-scanner).
 
 Talents are exact for players who have the addon. For everyone else you see popular builds.
 
@@ -60,9 +60,9 @@ Talents are exact for players who have the addon. For everyone else you see popu
 
 ![Everyone who has the ring you searched for](docs/search.png)
 
-## Load the whole guild at once
+## TwinStar Armory Scanner
 
-The zip has a small Windows program, **GuildyGear Scanner**. It looks up your guildmates on the Kronos armory website, so you get their gear even if they don't have the addon.
+Loads your whole guild's gear from the [TwinStar armory](https://armory.twinstar-wow.com), also for players without the addon. It's a small Windows program that comes in the zip.
 
 Only one person needs to run it: the Guild Leader, or someone in the two ranks below. The addon passes the result on to everyone else.
 
