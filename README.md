@@ -1,73 +1,35 @@
 # GuildyGear-K5
 
-See what everyone in your guild is wearing, without inspecting them one by one.
+### Know your raid before the first pull.
 
-![A guildmate's gear: the set they were seen wearing, estimated sets, how accurate it is and missing enchants](docs/gear.png)
+Every guildmate's gear, stats and talents in one window. The included scanner reads the TwinStar armory and finishes a fresh scan before raid time.
 
-Pick a guildmate and you see:
-
-- their gear, item level and stats
-- which enchants are missing
-- their talents and professions
-- their other sets, such as fire resist
-- weapons and other items they wore or picked up before
+![Gear, stats, talents, weapons, missing enchants and item search for every guildmate](docs/collage.png)
 
 For World of Warcraft Classic Era 1.14.2, made for Kronos.
 
 ## Install
 
-1. Download [GuildyGear-K5-2.2.1.zip](https://github.com/Smopraq/GuildyGear-K5/releases/download/v2.2.1/GuildyGear-K5-2.2.1.zip).
+1. Download [GuildyGear-K5-2.2.2.zip](https://github.com/Smopraq/GuildyGear-K5/releases/download/v2.2.2/GuildyGear-K5-2.2.2.zip).
 2. Close the game.
 3. Unzip into `World of Warcraft\_classic_era_\Interface\AddOns`. You should now have the folder `AddOns\GuildyGear-K5`, with `GuildyGear-K5.toc` right inside it.
 4. Start the game. On the character screen, click **AddOns** and check that GuildyGear-K5 is ticked.
 5. Log in and type `/gg`.
 
-## Guild master setup
+## Guild master controls
 
-Three ways to load your guild's gear:
+![Last scan, who gets scanned, scans before raid, who writes notes, fills guild notes](docs/gm.png)
 
-- **Ask your guildmates to install the addon.** Everyone who has it shares their gear, talents and professions with the guild automatically.
-- **Inspect guildmates.** The addon saves the gear of everyone you inspect and shares it with the guild. This works with the normal inspect window and with [Examiner-K5](https://github.com/Smopraq/Examiner-K5).
-- **Run the [TwinStar Armory Scanner](#twinstar-armory-scanner).** This small Windows program comes with the addon. It reads your guildmates' gear from the TwinStar armory website, so they don't need the addon.
+In the game: `/gg`, then **Options**.
 
-## In-game controls
+- **Scanner:** pick the ranks to scan and your raid times. The gear is loaded before the raid starts. This needs the [TwinStar Armory Scanner](#twinstar-armory-scanner).
+- **Notes:** puts everyone's professions in the public guild notes, replacing what is there now. You pick which ranks may do it.
 
-**Talents**
+## Actual or estimated
 
-![A guildmate's actual talents](docs/talents.png)
+![Green is actual, orange is estimated, and accuracy drops without updates](docs/states.png)
 
-**Weapons they wore or picked up**
-
-![The weapons a guildmate wore or picked up, with DPS, damage and speed](docs/weapons.png)
-
-**Their other items for a slot**
-
-![Click an item to try on something else they wore or picked up](docs/pick-a-slot.png)
-
-**Who wore or picked up an item**
-
-![Type part of an item name to see who wore it or picked it up](docs/search.png)
-
-<details>
-<summary><b>All controls</b></summary>
-
-| What you want | How |
-|---|---|
-| Open or close it | Type `/gg` |
-| Go straight to a player | Target them and type `/gg`, or type `/gg name` |
-| See only your raid | Click **Raid** |
-| See their other items for a slot | Click the item |
-| See the rest of their stats | Click **More** |
-| See which items are enchanted | They have a green corner |
-| Find who wore or picked up an item | Type its name in **Search** |
-| Put everyone's professions in the guild notes | **Options**, **Notes**. Only for the guild master and the ranks they pick. This replaces the notes that are there now |
-| Make the window bigger or smaller | Hold Ctrl and scroll |
-
-</details>
-
-## Data accuracy
-
-Shows what was last seen, not what a player wears right now. Talents and some sets are estimates.
+You see what was last seen, not what a player wears right now. Green was really seen. Orange is worked out by the addon.
 
 <details>
 <summary><b>What is actual, what is estimated, and when it updates</b></summary>
@@ -97,15 +59,45 @@ New data replaces the old or estimated data.
 
 It shows how fresh the gear is: 100% when just seen, about 10% less each day after that. New data brings it back up. While talents are estimated it stays at 70% or lower, and an estimated set stays at 50%.
 
-- The number is at the top right of the player's page, under the item level ([see the first picture](docs/gear.png)). Green is 80% or higher, amber is 50 to 79%, red is lower.
+- The number is at the top right of the player's page, under the item level ([see the picture](docs/states.png)). Green is 80% or higher, amber is 50 to 79%, red is lower.
 - Point at the number to see when the gear was last seen, and "Talents estimated" or "Never seen worn" if that makes it lower.
 - The scanner's last read is in **Options**, **Scanner**, **Status**. The time next to **Options** at the top of the window shows how new your armory data is.
 
 </details>
 
-## TwinStar Armory Scanner
+## Where the data comes from
 
-![The options, with what each one does. Under Scanner: the last scan, the ranks to scan and your raid times](docs/options.png)
+![The armory scan, inspects and guildmates' addons come in, the newest data wins, gaps are estimated and the guild gets it too](docs/flow.png)
+
+- **Ask your guildmates to install the addon.** Everyone who has it shares their gear, talents and professions with the guild automatically.
+- **Inspect guildmates.** The addon saves the gear of everyone you inspect and shares it with the guild. This works with the normal inspect window and with [Examiner-K5](https://github.com/Smopraq/Examiner-K5).
+- **Run the [TwinStar Armory Scanner](#twinstar-armory-scanner).** This small Windows program comes with the addon. It reads your guildmates' gear from the TwinStar armory website, so they don't need the addon.
+
+## In-game help
+
+![Click the question mark and point at anything to see what it means](docs/explainer.gif)
+
+Click **?** and point at anything. Click anywhere to stop.
+
+<details>
+<summary><b>All controls</b></summary>
+
+| What you want | How |
+|---|---|
+| Open or close it | Type `/gg` |
+| See what something means | Click **?** and point at it. Click anywhere to stop |
+| Go straight to a player | Target them and type `/gg`, or type `/gg name` |
+| See only your raid | Click **Raid** |
+| See their other items for a slot | Click the item |
+| See the rest of their stats | Click **More** |
+| See which items are enchanted | They have a green corner |
+| Find who wore or picked up an item | Type its name in **Search** |
+| Put everyone's professions in the guild notes | **Options**, **Notes**. Only for the guild master and the ranks they pick. This replaces the notes that are there now |
+| Make the window bigger or smaller | Hold Ctrl and scroll |
+
+</details>
+
+## TwinStar Armory Scanner
 
 Loads your whole guild's gear from the [TwinStar armory](https://armory.twinstar-wow.com), also for players without the addon. It's a small Windows program that comes in the zip.
 
