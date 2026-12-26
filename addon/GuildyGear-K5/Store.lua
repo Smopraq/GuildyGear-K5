@@ -144,6 +144,7 @@ end
 -- The database -----------------------------------------------------------------------------------------------------
 -- GuildyGearDB.guilds["Realm Guild"] = { armory = { stamp =, members = { [name] = { stamp, text } }, enchants = {} }, seen = { [name] = ... } }
 -- seen[name] = { class =, race =, level =, at =, prof =, profAt =, second =, secondAt =, tal =, talAt =, own =, out = { { time, by, gear text }, ... newest first } }
+-- crafts: see Crafts.lua. ticks = { ranks = (whose ticks of crafts are shared, besides the Guild Leader's), at = }
 -- notes = { ranks = "12" (who may write guild notes besides the Guild Leader), at =, old = { [name] = what the note was before } }
 -- "own" is the time of the newest record from their own game, and by is their own name there.
 
@@ -183,7 +184,7 @@ end
 local function laySeen(m, rec)
   m.class, m.race = m.class or rec.class, m.race or rec.race
   m.level = math.max(m.level or 0, rec.level or 0)
-  if rec.prof and (rec.profAt or 0) > (m.readAt or 0) then m.prof = GG.readProf(rec.prof) end
+  if rec.prof and (rec.profAt or 0) > (m.readAt or 0) then m.prof, m.profAt = GG.readProf(rec.prof), rec.profAt end
   if rec.second then m.second = GG.readProf(rec.second, GG.SECOND) end
   if rec.tal then m.talents = { at = rec.talAt, text = rec.tal } end
   local newest
@@ -229,6 +230,7 @@ local function prepare(name)
   local armory, seen, there = db.armory.members[name], db.seen[name], roster[name]
   if complete and not there then return nil end -- left the guild
   local m = armory and readMember(armory[2]) or { name = name, prof = {}, gear = {}, sets = {}, spares = {}, looted = {}, rankNumber = 9 }
+  m.profAt = m.readAt
   if seen then laySeen(m, seen) end
   if not next(m.gear) then return nil end
   if there then
@@ -380,6 +382,7 @@ events:SetScript("OnEvent", function(_, event)
     GG.settings = all.settings
     GG.me = UnitName("player")
     GG.say(GG.VERSION .. " loaded (/gg)")
+    GG.checkLatest()
     GG.askRoster()
   end
   if not GG.me then return end

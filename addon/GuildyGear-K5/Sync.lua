@@ -5,13 +5,19 @@
 -- another answer first stays quiet. Nothing is sent or handled in combat, and nothing runs while there is nothing to do.
 --
 -- Every message: the lowest protocol that can read it, then scrambled text: 4 characters of checksum, a letter, fields divided by ";".
---   H part;parts;protocol;version;armory stamp;light;reference minute;entries;note time     entry: name hash 4, own 3, seen 3 (minutes before), s if I can share it
+--   H part;parts;protocol;version;armory stamp;light;reference minute;entries;note time;tick time     entry: name hash 4, own 3, seen 3 (minutes before), s if I can share it
 --   S name;time;by;class;race;level;professions;talents;gear;secondary            one record; by is empty when it is their own game
 --   G name;hashes                                                                 asks this player for these people
 --   W stamp                                                                       asks for the armory data that came after stamp
---   B id;kind;stamp;base;part;parts;data                                          a big one in parts: A armory data, R many records
+--   C name;time;by;profession;crafts                                             rare crafts someone can make, see Crafts.lua; by is empty when it is from
+--                                                                                 their own game, or else who ticked them
+--                                                                                 With profession 0 it is their wishlist, see Wishlist.lua
+--   K part;parts;entries                                                          which of those I have    entry: name hash 4, profession 1, o or h, time 6, s or -
+--   Q name;entries                                                                asks this player for some of them   entry: name hash 4, profession 1, o or h
+--   B id;kind;stamp;base;part;parts;data                                          a big one in parts: A armory data, R many records, C many crafts
 --   M id;parts                                                                    asks again for parts that got lost, as "3,7-9"
 --   N ranks;time                                                                 which ranks may write guild notes, set by the Guild Leader
+--   T ranks;time                                                                 the same for whose ticks of crafts are shared
 --   V version                                                                     there is a newer version
 -- To stay compatible: never change what a field means. Add fields at the end and new letters freely, older versions skip them.
 local _, GG = ...
@@ -376,10 +382,150 @@ local function askArmory(stamp)
   end, 1, 5)
 end
 
+-- Rare crafts ------------------------------------------------------------------------------------------------------
+-- A record is known by its key: name hash, place of the profession in GG.PROFS, and o (their own) or h (by hand).
+
+local craftWants, craftAnswering, craftAsks, craftLists = {}, false, {}, {} -- key -> newer than when; sender -> key -> true; sender -> what they have
+
+local function eachCraft(run) -- run(key, record, name, profession, kind)
+  for name, profs in pairs(GG.craftRecords()) do
+    if GG.onRoster(name) then
+      for prof, rec in pairs(profs) do
+        local start = nameHash(name) .. index(GG.PROFS, prof)
+        if rec.own then run(start .. "o", rec.own, name, prof, "own") end
+        if rec.hand then run(start .. "h", rec.hand, name, prof, "hand") end
+      end
+    end
+  end
+  for name, rec in pairs(GG.wishRecords()) do -- a wishlist goes along as profession 0
+    if GG.onRoster(name) then run(nameHash(name) .. "0o", rec, name, nil, "own") end
+  end
+end
+
+local function mayTick(name) local there = GG.onRoster(name); return there ~= nil and GG.mayTick(there.rank) end
+
+local function mayShareCraft(name, kind, rec)
+  if kind == "own" and name == GG.me then return true end
+  if kind == "hand" and rec[3] == GG.me then return mayTick(GG.me) end
+  return trusted(GG.me) and GG.settings.relay ~= false
+end
+
+local function craftText(name, prof, kind, rec) return table.concat({ name, GG.to36(rec[1]), kind == "hand" and rec[3] or "", index(GG.PROFS, prof), rec[2] }, ";") end
+
+local function answerCrafts()
+  craftAnswering = false
+  if not enabled() then craftWants = {}; return end
+  if GetTime() - heardBlobAt < 4 or UnitAffectingCombat("player") then
+    craftAnswering = true
+    waitThen(answerCrafts, 4, 8)
+    return
+  end
+  local list = {}
+  eachCraft(function(key, rec, name, prof, kind)
+    if craftWants[key] and rec[1] > craftWants[key] and mayShareCraft(name, kind, rec) then list[#list + 1] = craftText(name, prof, kind, rec) end
+  end)
+  craftWants = {}
+  table.sort(list)
+  if #list > MANY then pushBlob("C", GG.now(), 0, table.concat(list, "\n")) else for _, text in ipairs(list) do push("C" .. text) end end
+end
+
+local function wantCraft(key, since)
+  craftWants[key] = math.min(since, craftWants[key] or since)
+  if not craftAnswering then craftAnswering = true; waitThen(answerCrafts, 1, 5) end
+end
+
+local craftOut = {}
+function GG.shareCrafts(name, prof, kind) -- your own change: several ticks go as one
+  local id = name .. prof .. kind
+  if craftOut[id] or not enabled() then return end
+  craftOut[id] = true
+  after(4, function()
+    craftOut[id] = nil
+    local rec = ((GG.craftRecords()[name] or {})[prof] or {})[kind]
+    if enabled() and rec and mayShareCraft(name, kind, rec) then push("C" .. craftText(name, prof, kind, rec)) end
+  end)
+end
+
+local wishesOut = false
+function GG.shareWishes() -- several items go as one
+  if wishesOut or not enabled() then return end
+  wishesOut = true
+  after(4, function()
+    wishesOut = false
+    if enabled() then push("C" .. craftText(GG.me, nil, "own", GG.wishRecords()[GG.me])) end
+  end)
+end
+
+local function takesCraft(sender, name, kind, by) -- a player about themselves, a picked rank about others, and trusted ranks about everyone
+  if name == GG.me and kind == "own" then return false end
+  return trusted(sender) or kind == "own" and sender == name or kind == "hand" and (by == nil or by == sender) and mayTick(sender)
+end
+
+local function acceptCraft(sender, f)
+  local name, t, by, prof = f[1], GG.from36(f[2]), f[3] ~= "" and f[3] or nil, GG.PROFS[tonumber(f[4]) or 0]
+  local wishes = f[4] == "0" and not by
+  if not f[5] or not (prof or wishes) or not GG.onRoster(name) or not takesCraft(sender, name, by and "hand" or "own", by) then return end
+  if wishes then GG.fileWishes(name, t, f[5]) else GG.fileCrafts({ name = name, t = t, by = by, prof = prof, ids = f[5] }) end
+  local key = nameHash(name) .. f[4] .. (by and "h" or "o")
+  if craftWants[key] then craftWants[key] = math.max(craftWants[key], t) end
+  for _, ask in pairs(craftAsks) do if ask[key] and ask[key] <= t then ask[key] = nil end end
+end
+
+local CATALOGUE = 17 -- entries in a message
+
+local function helloCrafts()
+  local entries = {}
+  eachCraft(function(key, rec, name, _, kind) entries[#entries + 1] = key .. string.sub("000000" .. GG.to36(rec[1]), -6) .. (mayShareCraft(name, kind, rec) and "s" or "-") end)
+  table.sort(entries)
+  local parts = math.max(1, math.ceil(#entries / CATALOGUE))
+  for part = 1, parts do push("K" .. part .. ";" .. parts .. ";" .. table.concat(entries, "", (part - 1) * CATALOGUE + 1, math.min(#entries, part * CATALOGUE))) end
+end
+
+local function readCatalogue(sender, f)
+  local part, parts = tonumber(f[1]), tonumber(f[2])
+  if not part or not parts or part < 1 or part > parts or parts > 60 then return end
+  local list = craftLists[sender]
+  if not list then
+    list = { has = {}, got = {}, n = 0 }
+    craftLists[sender] = list
+    after(math.min(parts, 15) + 2, function() -- the other parts are in by then
+      craftLists[sender] = nil
+      if not enabled() then return end
+      local ask, any = {}, false
+      local mine = {}
+      eachCraft(function(key, rec, name, _, kind)
+        mine[key] = rec[1]
+        local has = list.has[key]
+        if (name ~= sender or kind == "hand") and mayShareCraft(name, kind, rec) and rec[1] > (has and has[1] or 0) and (has or list.n >= parts) then wantCraft(key, has and has[1] or 0) end
+      end)
+      local names = {}
+      for name in pairs(GG.rosterNames()) do names[nameHash(name)] = name end
+      for key, has in pairs(list.has) do
+        local name, kind = names[string.sub(key, 1, 4)], string.sub(key, 6) == "o" and "own" or "hand"
+        if has[2] and name and has[1] > (mine[key] or 0) and takesCraft(sender, name, kind) then ask[key], any = has[1], true end
+      end
+      if not any then return end
+      craftAsks[sender] = ask
+      waitThen(function()
+        craftAsks[sender] = nil
+        if not enabled() then return end
+        local out = {}
+        for key in pairs(ask) do out[#out + 1] = key end
+        table.sort(out)
+        for i = 1, #out, 35 do push("Q" .. sender .. ";" .. table.concat(out, "", i, math.min(#out, i + 34))) end
+      end, 1, 5)
+    end)
+  end
+  if not list.got[part] then list.got[part], list.n = true, list.n + 1 end
+  for key, t, flag in string.gmatch(f[3] or "", "(%w%w%w%w%d[oh])(%w%w%w%w%w%w)([s%-])") do list.has[key] = { GG.from36(t), flag == "s" } end
+end
+
 handleBlob = function(b, text)
   local lines = GG.split(text, "\n")
   if b.kind == "R" then
     for _, line in ipairs(lines) do accept(b.from, readRecord(line)) end
+  elseif b.kind == "C" then
+    for _, line in ipairs(lines) do acceptCraft(b.from, GG.split(line, ";")) end
   elseif b.kind == "A" and trusted(b.from) and lines[1] == GG.guildName() and #lines >= 3 then
     local list, enchants = {}, {}
     for id, enchant in string.gmatch(lines[3], "(%d+)=([^\t]+)") do enchants[tonumber(id)] = enchant end
@@ -394,30 +540,41 @@ handleBlob = function(b, text)
   end
 end
 
--- Who may write guild notes: only the Guild Leader changes that. The trusted ranks pass it on when the Guild Leader isn't there.
-local offering, sharingRanks, ranksHeard = false, false, 0
+-- What a rank may do (see mayRank in Live.lua): only the Guild Leader changes that. The trusted ranks pass it on when the Guild Leader isn't there.
+local LETTER = { notes = "N", ticks = "T" }
+local offering, sharingRanks, ranksHeard = {}, {}, { notes = 0, ticks = 0 }
 
-local function pushRanks() push("N" .. GG.db().notes.ranks .. ";" .. GG.to36(GG.db().notes.at)) end
+local function pushRanks(what) push(LETTER[what] .. GG.db()[what].ranks .. ";" .. GG.to36(GG.db()[what].at)) end
 
-local function offerRanks(at) -- at: how new what someone else has is
-  local notes = GG.db().notes
-  if offering or not notes or notes.at <= at or not trusted(GG.me) then return end
-  offering, ranksHeard = true, 0
+local function offerRanks(what, at) -- at: how new what someone else has is
+  local mine = GG.db()[what]
+  if offering[what] or not mine or mine.at <= at or not trusted(GG.me) then return end
+  offering[what], ranksHeard[what] = true, 0
   waitThen(function()
-    offering = false
-    if enabled() and ranksHeard < GG.db().notes.at then pushRanks() end
+    offering[what] = false
+    if enabled() and ranksHeard[what] < GG.db()[what].at then pushRanks(what) end
   end, 1, 5)
 end
 
-function GG.setNoteRank(rank, on)
+function GG.setRank(what, rank, on)
   if not GG.isLeader() or rank < 1 or rank > 9 then return end
   local db, ranks = GG.db(), ""
-  for i = 1, 9 do if i == rank and on or i ~= rank and GG.mayNote(i) then ranks = ranks .. i end end
-  db.notes = db.notes or { at = 0 }
-  db.notes.ranks, db.notes.at = ranks, math.max(GG.now(), db.notes.at + 1)
-  if sharingRanks then return end
-  sharingRanks = true
-  after(3, function() sharingRanks = false; if enabled() then pushRanks() end end) -- several clicks, one message
+  for i = 1, 9 do if i == rank and on or i ~= rank and GG.mayRank(what, i) then ranks = ranks .. i end end
+  db[what] = db[what] or { at = 0 }
+  db[what].ranks, db[what].at = ranks, math.max(GG.now(), db[what].at + 1)
+  if sharingRanks[what] then return end
+  sharingRanks[what] = true
+  after(3, function() sharingRanks[what] = false; if enabled() then pushRanks(what) end end) -- several clicks, one message
+end
+
+local function readRanks(what, sender, f)
+  local at, db = GG.from36(f[2]), GG.db()
+  if not trusted(sender) or not string.find(f[1], "^[1-9]*$") or at > GG.now() + 600 then return end
+  ranksHeard[what] = math.max(ranksHeard[what], at)
+  db[what] = db[what] or { ranks = "", at = 0 }
+  if at <= db[what].at or GG.isLeader() and GG.onRoster(sender).rank ~= 0 then return end
+  db[what].ranks, db[what].at = f[1], at
+  if GG.drawOptions then GG.drawOptions() end
 end
 
 -- Hello ------------------------------------------------------------------------------------------------------------
@@ -441,7 +598,7 @@ local function hello(light)
   local parts = math.max(1, math.ceil(#entries / ENTRIES))
   for part = 1, parts do
     push("H" .. table.concat({ part, parts, GG.PROTOCOL, GG.VERSION, GG.to36(db.armory.stamp), light and 1 or 0, GG.to36(math.floor(now / 60)),
-      table.concat(entries, "", (part - 1) * ENTRIES + 1, math.min(#entries, part * ENTRIES)), GG.to36(db.notes and db.notes.at or 0) }, ";"))
+      table.concat(entries, "", (part - 1) * ENTRIES + 1, math.min(#entries, part * ENTRIES)), GG.to36(db.notes and db.notes.at or 0), GG.to36(db.ticks and db.ticks.at or 0) }, ";"))
   end
 end
 
@@ -454,12 +611,20 @@ local function isNewer(a, b)
   return false
 end
 
+local LATEST_DAYS = 14 -- a newer version nobody has any more is forgotten after this
 local told, tellVersion = false, false
 local function newer(version)
   if version and not string.find(version, "^%d+%.%d[%d.]*$") then return end
+  if version and not isNewer(GuildyGearDB.latest, version) then GuildyGearDB.latest, GuildyGearDB.latestAt = version, GG.now() end
   if told then return end
   told = true
-  GG.say("Update available" .. (version and " (" .. version .. ")" or ""))
+  GG.say("|cffff8c33Update needed|r" .. (version and ": " .. version .. " is out, you have " .. GG.VERSION or ""))
+end
+
+function GG.checkLatest() -- at login: still behind the newest version seen in the guild?
+  local all = GuildyGearDB
+  if all.latest and isNewer(all.latest, GG.VERSION) and GG.now() - (all.latestAt or 0) < LATEST_DAYS * 86400 then newer(all.latest)
+  else all.latest, all.latestAt = nil, nil end
 end
 
 local hellos = {} -- sender -> what they have, until all parts are in
@@ -476,7 +641,8 @@ local function readHello(sender, f)
     end
     if trusted(sender) and stamp > GG.db().armory.stamp and stamp < GG.now() + 86400 then askArmory(stamp) end
     offerArmory(stamp)
-    if f[9] then offerRanks(GG.from36(f[9])) end
+    if f[9] then offerRanks("notes", GG.from36(f[9])) end
+    if f[10] then offerRanks("ticks", GG.from36(f[10])) end
   end
   if light then return end
   local h = hellos[sender]
@@ -530,14 +696,17 @@ READ.H = readHello
 
 function READ.S(sender, f) accept(sender, readRecord(table.concat(f, ";"))) end
 
-function READ.N(sender, f)
-  local at, db = GG.from36(f[2]), GG.db()
-  if not trusted(sender) or not string.find(f[1], "^[1-9]*$") or at > GG.now() + 600 then return end
-  ranksHeard = math.max(ranksHeard, at)
-  db.notes = db.notes or { ranks = "", at = 0 }
-  if at <= db.notes.at or GG.isLeader() and GG.onRoster(sender).rank ~= 0 then return end
-  db.notes.ranks, db.notes.at = f[1], at
-  if GG.drawOptions then GG.drawOptions() end
+function READ.N(sender, f) readRanks("notes", sender, f) end
+function READ.T(sender, f) readRanks("ticks", sender, f) end
+
+function READ.C(sender, f) acceptCraft(sender, f) end
+READ.K = readCatalogue
+
+function READ.Q(_, f)
+  for key in string.gmatch(f[2] or "", "%w%w%w%w%d[oh]") do
+    if craftAsks[f[1]] then craftAsks[f[1]][key] = nil end -- someone else asked for it already
+    if f[1] == GG.me then wantCraft(key, 0) end
+  end
 end
 
 function READ.V(_, f)
@@ -568,7 +737,7 @@ function READ.B(sender, f)
     if armoryBase and base <= armoryBase and stamp >= GG.db().armory.stamp then armoryBase = nil end -- they are answering it
     if stamp <= GG.db().armory.stamp or base > GG.db().armory.stamp then return end
     armoryHeard[stamp] = GetTime()
-  elseif kind == "R" then heardBlobAt = GetTime()
+  elseif kind == "R" or kind == "C" then heardBlobAt = GetTime()
   else return end
   id = sender .. id
   local b = receiving[id]
@@ -664,6 +833,8 @@ function GG.startSync()
     if not light then db.helloAt = GG.now() end
     hello(light)
     if not light then for _, text in ipairs(records(GG.me, 0, 0)) do push("S" .. text) end end
-    if not light and db.notes and db.notes.at > 0 and trusted(GG.me) then pushRanks() end
+    if light then return end
+    for what in pairs(LETTER) do if db[what] and db[what].at > 0 and trusted(GG.me) then pushRanks(what) end end
+    helloCrafts()
   end)
 end

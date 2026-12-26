@@ -71,7 +71,7 @@ local TONE = { hole = { 0.088, 0.1, 0.132 }, ground = { 0.095, 0.107, 0.14 }, sh
 -- SOFT is for what goes with something else, OFF for what is switched off or doesn't fit. Colours in a text: HUE.
 local LIGHT = 0.85 -- of the item pictures
 local INK, SOFT, OFF = { 0.83, 0.85, 0.885 }, { 0.68, 0.72, 0.79 }, { 0.5, 0.54, 0.62 }
-local HUE = { soft = "adb8c9", off = "808a9e", blue = "6badde", amber = "dcab45", green = "62cc91", fire = "de9355", red = "de7d70" }
+local HUE = { soft = "adb8c9", off = "808a9e", blue = "6badde", amber = "dcab45", green = "62cc91", fire = "de9355", red = "de7d70", gold = "ffd640" }
 
 local shown, lines, offset, selected = {}, {}, 0, nil -- the players in the list, and its lines: { m = player } or { head = "Rank 5" }
 local raidOnly = false
@@ -248,16 +248,30 @@ local function ownedWeapons(m, view, gear)
   return out
 end
 
+-- The ids of everything a player was seen wearing, owns or looted.
+local function owned(m)
+  if m.owned then return m.owned end
+  local ids = {}
+  for _, view in ipairs(views(m)) do for _, g in pairs(view.gear) do ids[g[1]] = true end end
+  for _, list in pairs(m.spares) do for _, g in ipairs(list) do ids[g[1]] = true end end
+  for _, id in ipairs(m.looted) do ids[id] = true end
+  m.owned = ids
+  return ids
+end
+
+GG.owned, GG.classColors = owned, CLASS -- for Find.lua and Wishlist.lua, also before the window was ever open
+
 -- Everything about a member the search box looks at: a text, and the ids of all their items.
 local function searchable(m)
   if m.search then return m.search, m.ids end
   local t, ids = { m.name, m.rank or "", m.class, professions(m) }, {}
   for _, view in ipairs(views(m)) do
     t[#t + 1] = view.name or ""
-    for _, g in pairs(view.gear) do ids[g[1]] = true; if g[2] ~= "" then t[#t + 1] = g[2] end end
+    for _, g in pairs(view.gear) do if g[2] ~= "" then t[#t + 1] = g[2] end end
   end
-  for _, list in pairs(m.spares) do for _, g in ipairs(list) do ids[g[1]] = true end end
-  for _, id in ipairs(m.looted) do ids[id] = true end
+  for id in pairs(owned(m)) do ids[id] = true end
+  for _, w in ipairs(GG.wishesOf(m.name)) do ids[w.id] = true end
+  t[#t + 1] = GG.craftWords(m.name)
   m.search, m.ids = string.lower(table.concat(t, "\n")), ids
   return m.search, m.ids
 end
@@ -281,6 +295,7 @@ local function groupMembers()
   return out
 end
 
+local makers -- while a recipe is open: name -> who can make it, and only they are in the list
 local function applyFilter(text)
   text = string.lower(text or "")
   local source, inGroup = GG.members(), nil
@@ -294,7 +309,15 @@ local function applyFilter(text)
       source[#source + 1] = m
     end
   end
-  shown, people = {}, source
+  people = source
+  if makers then
+    source = {}
+    for name, w in pairs(makers) do
+      local m = w.m or { name = name, class = w.class and string.gsub(string.lower(w.class), "^%l", string.upper) or nil, missing = true, search = string.lower(name), ids = {}, rank = "", rankNumber = 99, prof = {}, second = {}, profKey = "", profKey2 = "", average = 0 }
+      if not inGroup or inGroup[m] then source[#source + 1] = m end
+    end
+  end
+  shown = {}
   local named, matches = {}, {} -- named: whose name has the text in it; they come before the people with a matching item or profession
   local function itemMatches(id)
     if matches[id] == nil then
@@ -315,6 +338,7 @@ local function applyFilter(text)
   end
   table.sort(shown, function(a, b)
     if named[a] ~= named[b] then return named[a] end
+    if makers and makers[a.name].online ~= makers[b.name].online then return makers[a.name].online end
     local x, y
     if sortBy == "name" then x, y = a.name, b.name
     elseif sortBy == "class" then x, y = a.class, b.class
@@ -336,6 +360,7 @@ local function applyFilter(text)
   for _, m in ipairs(shown) do
     m.group = inGroup and inGroup[m][1]
     local head = text == "" and (sortBy == "rank" and m.rank or sortBy == "class" and m.class or sortBy == "group" and "Group " .. m.group) or nil
+    if makers then head = makers[m.name].online and "Online" or "Offline" end
     if head and head ~= last then lines[#lines + 1] = { head = head } end
     last = head
     lines[#lines + 1] = { m = m }
@@ -385,16 +410,17 @@ local function refreshList()
     local row, line = ui.list[i], lines[i + offset]
     local m = line and line.m
     row:SetShown(line ~= nil)
-    row:Head(line and line.head)
+    row:Head(line and line.head and (makers and line.head == "Online" and color(HUE.green, "Online") or line.head))
+    row.guess:SetShown(makers ~= nil and m ~= nil and makers[m.name].hand)
     row.fill:SetShown(m ~= nil and m == selected)
     row:SetFrameLevel(ui.wheel:GetFrameLevel() + (m and m == selected and 3 or 1)) -- above its neighbours
     if m then
       local hex = CLASS[m.class or ""] or "ffffff"
-      if m.missing then hex = HUE.off end
+      if m.missing or makers and not makers[m.name].online then hex = makers and HUE.soft or HUE.off end
       row.class:Class(m.class)
       row.text:SetText(m == selected and m.name or color(hex, m.name))
     end
-    row:Right(m)
+    row:Right(not makers and m or nil)
   end
   ui.bar:Place(offset, ROWS, total, ROWS * ROW_HEIGHT)
   if #shown > 0 then ui.empty:SetText("")
@@ -425,6 +451,8 @@ local refreshGear
 local function choose(m)
   selected, setIndex, swaps, pickSlot, finding = m, 1, {}, nil, false
   if GG.toggleOptions then GG.toggleOptions(false) end
+  GG.toggleCrafts(false)
+  GG.hideTicks()
 end
 
 -- The list of other pieces for pickSlot, drawn over the column the slot is not in. What makes no sense in this set is folded away under one row.
@@ -523,13 +551,12 @@ refreshGear = function()
   if not m or m.missing then
     ui.title:SetText(m and color(HUE.soft, m.name) or #GG.members() > 0 and "Select" or "Empty")
     ui.sub:SetText(m and "Unseen" or "")
-    ui.prof:SetText("")
     ui.build:SetText("")
     ui.average:SetText("")
     ui.averageLabel:SetText("")
     ui.source:SetText("")
     ui.accuracy:Hide()
-    ui.skills:Hide()
+    ui.skills:Set(m)
     showSpec()
     for i = 1, CHIPS do ui.chips[i]:Hide() end
     ui.groove:Hide()
@@ -539,7 +566,6 @@ refreshGear = function()
     return
   end
   ui.sub:SetText(m.level .. " " .. m.race .. " " .. m.class .. "   " .. m.rank)
-  ui.prof:SetText(professions(m))
   nameSets(m)
   local all = views(m)
   local view = all[setIndex] or all[1]
@@ -574,11 +600,10 @@ refreshGear = function()
     ui.accuracy:SetWidth(math.ceil(ui.source:GetStringWidth()) + 4)
   end
   ui.accuracy:SetShown(not swapped)
-  ui.skills.m = m
-  ui.skills:SetWidth(math.max(1, math.ceil(ui.prof:GetStringWidth())))
-  ui.skills:SetShown(m.prof[1] ~= nil)
+  ui.skills:Set(m)
   local build, real = GG.buildText(m, specName(m, view), view.name)
   ui.build:SetText(color(real and HUE.green or HUE.soft, build))
+  ui.build:SetPoint("TOPLEFT", ui.stage, "TOPLEFT", 358 + math.ceil(ui.sub:GetStringWidth()) + 10, -82)
   ui.average:SetText(string.format("%.1f", averageLevel(gear)))
   local stats = GG.stats(m, gear)
   local fire = stats.gear.rfi or 0
@@ -612,6 +637,7 @@ refreshGear = function()
     end
     if row.state then row.guess:SetVertexColor(row.state[2], row.state[3], row.state[4], 1) end
     row.guess:SetShown(row.state ~= nil)
+    row.wished:SetShown(row.item ~= nil and GG.wanted(row.item))
     row:Show()
   end
   refreshPicker(m, view, gear)
@@ -639,6 +665,7 @@ local function refresh()
     local text = ui.search:GetText() or ""
     local asked = finding and string.len(text) >= 3
     for _, m in ipairs(GG.members()) do if string.lower(m.name) == string.lower(text) then asked = false end end
+    if asked then GG.toggleCrafts(false) end
     GG.showFind(asked and text or nil, people)
   end
 end
@@ -769,7 +796,7 @@ local function iconTile(parent, layer, x, y, size, rim)
 end
 
 -- One of the small line pictures in Media, white in any colour.
-local GLYPHS = { "users", "eye", "globe", "timer", "activity", "crown", "calendar", "back", "gear", "close", "search", "swords", "again", "shield", "clock", "data", "right", "down", "letters", "wand", "hammer", "bars" }
+local GLYPHS = { "users", "eye", "globe", "timer", "activity", "crown", "calendar", "back", "gear", "close", "search", "swords", "again", "shield", "clock", "data", "right", "down", "letters", "wand", "hammer", "bars", "check", "star" }
 local function glyph(parent, layer, name, x, y, size, r, g, b)
   local t = box(parent, layer, x, y, size, size, r or 0.84, g or 0.86, b or 0.9)
   t:SetTexture("Interface\\AddOns\\GuildyGear-K5\\Media\\Glyphs")
@@ -942,6 +969,8 @@ local function gearIcon(slot, x, y, size)
   row.level = label(row, 11, size - 20, -size + 15, 20, "CENTER")
   row.enchanted = round(row, "ARTWORK", 4, size - 9, -1, 8, 8, 1, { 0.33, 0.78, 0.52 })
   row.guess = round(row, "ARTWORK", 4, 1, -1, 8, 8, 1, { 1, 1, 1 })
+  row.wished = bundle({ glyph(row, "OVERLAY", "star", 2, -size + 14, 12, 1, 0.84, 0.25) }) -- on your wishlist
+  table.insert(row.wished.list, 1, round(row, "ARTWORK", 4, 0, -size + 16, 16, 16, 2, TONE.hole, 0.9))
   row.lit = round(row, "ARTWORK", 5, 0, 0, size, size, 3, { 1, 1, 1 }, 0)
   row:SetScript("OnClick", function()
     if pickSlot == slot or not row.choices then pickSlot = nil else pickSlot, pickOffset, unfolded = slot, 0, false end
@@ -967,6 +996,7 @@ local function gearIcon(slot, x, y, size)
     GameTooltip:Hide()
     if GG.lightEffect then GG.lightEffect() end
   end)
+  GG.wishable(row, function() return row.item end)
   ui.gear[slot] = row
 end
 
@@ -1023,6 +1053,7 @@ local function buildPicker()
       GameTooltip:Hide()
       refreshGear()
     end)
+    GG.wishable(row, function() return row.gear and row.gear[1] end)
     picker.rows[i] = row
   end
   picker.bar = scrollbar(picker, 297, -25, function(first) pickOffset = first; refreshGear() end)
@@ -1044,6 +1075,10 @@ local function listRow(index)
   row.head:SetTextColor(unpack(SOFT))
   row.level = label(row, 11, LIST - 31, -4, 30, "RIGHT")
   row.level:SetTextColor(unpack(SOFT))
+  row.guess = label(row, 13, LIST - 16, -3, 14, "CENTER") -- nobody but someone's tick says that they can make it
+  row.guess:SetText("?")
+  row.guess:SetTextColor(hexColor(HUE.amber))
+  row.guess:Hide()
   row.profs = { iconTile(row, "ARTWORK", LIST - 30, -4, 14, 1), iconTile(row, "ARTWORK", LIST - 14, -4, 14, 1) }
   function row:Right(m) -- what the list is sorted on, at the end of the row: the professions, that of the sort first, or the item level
     local prof = m and sortBy == "prof" and m.prof or {}
@@ -1051,6 +1086,7 @@ local function listRow(index)
       local p = prof[i - 2 + #prof]
       if sortDown and #prof == 2 then p = prof[3 - i] end
       tile:SetShown(p ~= nil)
+      tile.prof = p and p[1]
       if p then tile.icon:SetTexture(profIcon(p[1])); tile:Color(0.42, 0.46, 0.55) end
     end
     local level = m and sortBy == "level" and m.average > 0 and m.average or nil
@@ -1070,12 +1106,24 @@ local function listRow(index)
   row:SetScript("OnEnter", function()
     local m = (lines[index + offset] or {}).m
     row.hover:SetShown(m ~= nil)
-    if m and m.missing then tip(row, "No data") -- someone in the raid of whom nothing is known
+    if m and makers then if makers[m.name].hand then tip(row, "Unconfirmed") end
+    elseif m and m.missing then tip(row, "No data") -- someone in the raid of whom nothing is known
     elseif m and sortBy == "prof" then skillsTip(row, m) end
   end)
   row:SetScript("OnLeave", function() row.hover:Hide(); GameTooltip:Hide() end)
-  row:SetScript("OnClick", function()
+  local function profAt() -- the profession whose icon the mouse is on
+    local x = GetCursorPosition() / row:GetEffectiveScale() - row:GetLeft()
+    local tile = row.profs[x >= LIST - 15 and 2 or x >= LIST - 32 and 1 or 0]
+    return tile and tile.prof
+  end
+  row:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+  row:SetScript("OnClick", function(_, button)
     local line = lines[index + offset]
+    if button == "RightButton" then -- on a profession: which rare crafts they have
+      local prof = line and line.m and profAt()
+      if prof then GG.showTicks(line.m.name, prof, 132 + index * ROW_HEIGHT) end
+      return
+    end
     if line and line.m then choose(line.m); ui.search:ClearFocus(); refresh() end
   end)
   ui.list[index] = row
@@ -1153,6 +1201,61 @@ local function buildHeader()
   options:SetScript("OnEnter", function() shade:Show() end)
   options:SetScript("OnLeave", function() shade:Hide() end)
   options:SetScript("OnClick", function() GG.toggleOptions() end)
+end
+
+-- In the header: the professions of the player, as the way to the page of what the guild can make. It opens at the first of theirs that is on it.
+local function buildSkills()
+  local button = CreateFrame("Button", "GuildyGearSkills", ui.stage)
+  button:SetPoint("TOPLEFT", ui.stage, "TOPLEFT", 357, -105)
+  button:SetHeight(24)
+  local _, slab = sheet(button, "BACKGROUND", 0, 0, 0, 100, 24, 3, TONE.card)
+  local hover = round(button, "BORDER", 0, 0, 0, 100, 24, 3, { 1, 1, 1 }, 0.1)
+  hover:Hide()
+  local word = label(button, 13, 9, -4, 100)
+  word:SetText("Professions")
+  local start = 9 + math.ceil(word:GetStringWidth()) + 12
+  word:SetWidth(start - 9)
+  local parts = {}
+  for i = 1, 2 do
+    local part = CreateFrame("Frame", nil, button)
+    part:SetWidth(160)
+    part:SetHeight(24)
+    part.text = label(part, 12, 20, -4, 140)
+    part.icon = iconTile(part, "ARTWORK", 0, -5, 14, 1)
+    part.icon:Color(0.42, 0.46, 0.55)
+    parts[i] = part
+    parts[i].text:SetTextColor(hexColor(HUE.blue))
+  end
+  function button:Set(m) -- m: the player in the header, if any
+    button.m = m and not m.missing and m or nil
+    local x = start
+    for i, part in ipairs(parts) do
+      local p = button.m and m.prof[i]
+      part:SetShown(p ~= nil)
+      if p then
+        part.icon.icon:SetTexture(profIcon(p[1]))
+        part.text:SetText(p[1] .. " " .. p[2])
+        part:SetPoint("TOPLEFT", button, "TOPLEFT", x, 0)
+        x = x + 20 + math.ceil(part.text:GetStringWidth()) + 12
+      end
+    end
+    x = x - 3
+    button:SetWidth(x)
+    slab:Resize(x, 24)
+    hover:Resize(x, 24)
+  end
+  button:SetScript("OnEnter", function(self) hover:Show(); if self.m then skillsTip(self, self.m) end end)
+  button:SetScript("OnLeave", function() hover:Hide(); GameTooltip:Hide() end)
+  button:SetScript("OnClick", function(self)
+    GameTooltip:Hide()
+    if ui.search:GetText() ~= "" then ui.search:SetText("") end
+    ui.search:ClearFocus()
+    local first
+    for _, p in ipairs(self.m and self.m.prof or {}) do if not first and GG.craftGroups(p[1]) then first = p[1] end end
+    GG.toggleCrafts(true, first)
+  end)
+  button:Set()
+  ui.skills = button
 end
 
 local function buildSearch()
@@ -1333,7 +1436,7 @@ local function buildColumns()
 end
 
 -- What the other pages use of this file, next to what build() adds.
-local KIT = { box = box, round = round, sheet = sheet, plate = plate, setFont = setFont, vivid = vivid, ink = INK, soft = SOFT, off = OFF, hue = HUE, light = LIGHT, tone = TONE, accent = ACCENT,
+local KIT = { profIcon = profIcon, owned = owned, box = box, round = round, sheet = sheet, plate = plate, setFont = setFont, vivid = vivid, ink = INK, soft = SOFT, off = OFF, hue = HUE, light = LIGHT, tone = TONE, accent = ACCENT,
   iconTile = iconTile, classTile = classTile, glyph = glyph, rule = rule, choice = choice, toggle = toggle, scrollbar = scrollbar, onWheel = onWheel, label = label, color = color, hexColor = hexColor,
   views = views, nameSets = nameSets, wearer = wearer, choices = sortedChoices, class = CLASS, quality = QUALITY, names = SLOTS }
 
@@ -1400,9 +1503,7 @@ local function build()
   ui.icon = ui.portrait.icon
   ui.title = label(ui.stage, 22, 358, -55, 380)
   ui.sub = label(ui.stage, 12, 358, -82, 330)
-  ui.prof = label(ui.stage, 12, 358, -98, 330)
-  ui.prof:SetTextColor(hexColor(HUE.blue))
-  ui.build = label(ui.stage, 12, 358, -114, 330)
+  ui.build = label(ui.stage, 12, 358, -82, 330) -- after the line above it
   ui.average = label(ui.stage, 28, 750, -55, 120, "RIGHT")
   ui.averageLabel = label(ui.stage, 11, 640, -92, 230, "RIGHT")
   ui.averageLabel:SetTextColor(unpack(SOFT))
@@ -1422,25 +1523,28 @@ local function build()
   end)
   ui.accuracy:SetScript("OnLeave", function() GameTooltip:Hide() end)
   ui.accuracy:Hide()
-  ui.skills = CreateFrame("Frame", "GuildyGearSkills", ui.stage) -- over the professions: all tradeskills
-  ui.skills:SetPoint("TOPLEFT", ui.stage, "TOPLEFT", 358, -98)
-  ui.skills:SetWidth(100)
-  ui.skills:SetHeight(16)
-  ui.skills:EnableMouse(true)
-  ui.skills:SetScript("OnEnter", function(self) skillsTip(self, self.m) end)
-  ui.skills:SetScript("OnLeave", function() GameTooltip:Hide() end)
-  ui.skills:Hide()
+  buildSkills()
   for i = 1, CHIPS do chip(i) end
   buildColumns()
-  ui.updated = label(frame, 11, LIST + 201, -17, 300, "RIGHT")
+  ui.updated = label(frame, 11, LIST + 202, -17, 300, "RIGHT")
   ui.updated:SetTextColor(unpack(SOFT))
-  ui.percent = label(frame, 11, LIST + 201, -17, 300, "RIGHT") -- in its place while the size changes
+  ui.percent = label(frame, 11, LIST + 202, -17, 300, "RIGHT") -- in its place while the size changes
   ui.percent:Hide()
   buildPicker()
   ui.ready = true
   local covers = {}
   GG.kit = { frame = frame, stage = ui.stage, edge = LIST + 32, -- edge: where the pages to the right of the list start
     cover = function(name, on) covers[name] = on or nil; ui.stage:SetShown(next(covers) == nil) end,
+    only = function(list) -- of the players only these, or everyone again
+      local before = makers
+      makers = list and {} or nil
+      for _, w in ipairs(list or {}) do makers[w.name] = w end
+      if not before and not makers then return end
+      if makers and not before then ui.listAt = offset end
+      offset = makers and 0 or ui.listAt or 0
+      applyFilter(ui.search:GetText())
+      refreshList()
+    end,
     redraw = function() pickSlot = nil; refreshGear() end, refresh = function() applyFilter(ui.search:GetText()); refresh() end,
     slots = ui.gear,
     lightSlots = function(ids) -- the slots of these items light up
@@ -1476,10 +1580,14 @@ table.insert(GG.explain, function(add)
     local line = lines[i + offset]
     if line and line.m then
       add(row, line.m.missing and "No data yet" or "Open player")
+      for i, tile in ipairs(row.profs) do
+        if sortBy == "prof" and tile.prof and GG.craftGroups(tile.prof) then add(row, "Set rare crafts", nil, { LIST - 47 + 16 * i, 3, 16, 16 }) end
+      end
       if sortBy == "level" and row.level:GetText() ~= "" then add(row.level, "Average item level", nil, "RIGHT") end
     end
   end
   add(ui.count, raidOnly and "Players in raid" or "Players shown", nil, "LEFT")
+  add(ui.skills, "Rare recipes")
   if not selected or selected.missing then return end
   add(ui.build, GG.readTalents(selected.class, selected.talents and selected.talents.text) and "Actual talents" or "Estimated spec",
     GG.readTalents(selected.class, selected.talents and selected.talents.text) and "actual" or "guess", "LEFT")
@@ -1501,6 +1609,7 @@ table.insert(GG.explain, function(add)
     add(row, row.choices and "Item swap" or row.item and "No other items" or "Nothing known")
     if row.badge.list[1]:IsShown() then add(row, "Item level", nil, { 23, 28, 21, 16 }) end
     if row.enchanted.list[1]:IsShown() then add(row, "Enchanted", nil, { 31, 0, 13, 13 }) end
+    if row.item and GG.wanted(row.item) then add(row, "On your wishlist", nil, { 0, 28, 16, 16 }) end
     if row.state then add(row, row.state[1] == "Swapped" and "Swapped item" or "Estimated item", row.state[1] ~= "Swapped" and "guess" or nil, { 0, 0, 13, 13 }) end
   end
   local picker = ui.picker
@@ -1538,7 +1647,7 @@ open = function(text)
   for _, m in ipairs(GG.members()) do
     if string.lower(m.name) == string.lower(text) then choose(m); text = "" end
   end
-  ui.guild:SetText("GuildyGear-K5   " .. color(HUE.soft, GG.guildName()))
+  ui.guild:SetText("GuildyGear-K5 " .. color(HUE.soft, GG.VERSION) .. "   " .. color(HUE.soft, GG.guildName()))
   ui.frame:Show()
   ui.search:SetText(text)
   ui.showHint(false)
@@ -1563,7 +1672,7 @@ function GG.changed(full)
   applyFilter(ui.search:GetText())
   refresh()
 end
-function GG.itemsLoaded() GG.changed(true) end
+function GG.itemsLoaded() GG.changed(true); GG.drawCrafts() end
 
 SLASH_GUILDYGEAR1 = "/gg"
 SLASH_GUILDYGEAR2 = "/guildygear"

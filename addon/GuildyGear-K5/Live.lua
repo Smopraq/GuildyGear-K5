@@ -135,7 +135,10 @@ local LONGEST, PACE = 31, 1 -- what fits in a note; seconds between two notes, s
 local writing, left -- { at =, of = } while it goes on; how many the server didn't take last time
 
 function GG.isLeader() local me = GG.onRoster(GG.me); return me ~= nil and me.rank == 0 end
-function GG.mayNote(rank) return rank == 0 or string.find(GG.db().notes and GG.db().notes.ranks or "", tostring(rank), 1, true) ~= nil end
+-- Whether the Guild Leader lets a rank do something. what: "notes" (write guild notes) or "ticks" (share crafts ticked by hand)
+function GG.mayRank(what, rank) return rank == 0 or string.find(GG.db()[what] and GG.db()[what].ranks or "", tostring(rank), 1, true) ~= nil end
+function GG.mayNote(rank) return GG.mayRank("notes", rank) end
+function GG.mayTick(rank) return GG.mayRank("ticks", rank) end
 function GG.canNote() local me = GG.onRoster(GG.me); return me ~= nil and GG.mayNote(me.rank) end
 
 function GG.noteOf(m) -- "BS 300 / LW 300"
@@ -192,6 +195,7 @@ end
 function GG.start() -- once the guild's roster is known
   readExaminer()
   GG.lookAtMyself()
+  GG.startCrafts()
   if GG.startSync then GG.startSync() end
 end
 

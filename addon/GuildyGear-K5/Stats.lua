@@ -116,7 +116,7 @@ end
 -- Less is more: per role three large numbers, six small ones and the resistances. What else helps the role is folded under "More",
 -- what doesn't isn't shown at all. Icons instead of words; the name is in the hover, with what the number is made of.
 
-local PAGES, WIDTH, HEIGHT = { "Gear", "Talents" }, 488, 403
+local PAGES, WIDTH, HEIGHT = { "Gear", "Talents", "Wishlist" }, 488, 403
 local SHEET, RIGHT, WIDE = 335, 248, 224 -- how high the stats are, where the enchants start and how wide those are
 local ARM, ARMS, FOLD, LINE = 35, 10, 26, 23 -- the height of a weapon and how many are in sight, the height of a bar that folds and of an enchant
 local SIDES = { "Enchants", "Weapons" } -- the tabs of the card on the right
@@ -399,6 +399,18 @@ local function brief(codes)
   return out[1] and table.concat(out, "  ")
 end
 
+-- The picture of what an enchant does. The game has one and the same for all of them.
+local EFFECT_ICONS = { crusader = "Spell_Holy_BlessingOfStrength", lifestealing = "Spell_Shadow_LifeDrain02", ["fiery weapon"] = "Spell_Fire_Immolation",
+  ["icy chill"] = "Spell_Frost_FrostNova", ["unholy weapon"] = "Spell_Shadow_CurseOfMannoroth", demonslaying = "Spell_Holy_Excorcism", ["threat +2%"] = "Ability_Physical_Taunt",
+  ["minor mount speed increase"] = "Ability_Mount_RidingHorse", ["herbalism +5"] = "Trade_Herbalism", ["mining +5"] = "Trade_Mining",
+  subtlety = "Ability_Vanish", ["increased stealth"] = "Ability_Stealth" }
+function GG.enchantIcon(text)
+  local codes = enchantCodes(text)
+  local name = codes and (#codes == #ATTRIBUTES and "Spell_Holy_GreaterBlessingofKings" or #codes == #RESISTANCES and "Spell_Magic_MageArmor" or ICONS[codes[1][1]])
+  name = name or EFFECT_ICONS[string.lower(text)]
+  return name and "Interface\\Icons\\" .. name
+end
+
 function GG.shortEnchant(text, slot)
   local codes = enchantCodes(text, slot)
   if codes then return brief(codes) or text end
@@ -556,6 +568,7 @@ local function armRow(index)
   end)
   row:SetScript("OnLeave", function() row.hover:Hide(); GameTooltip:Hide() end)
   row:SetScript("OnClick", function() if not row.isWorn then GameTooltip:Hide(); kit.swap(row.slot, row.gear) end end)
+  GG.wishable(row, function() return row.gear[1] end)
   arms[index] = row
   return row
 end
@@ -623,6 +636,7 @@ local function setRow(index)
       kit.lightSlots({ [piece.gear[1]] = true })
     end)
     piece:SetScript("OnLeave", function() GameTooltip:Hide(); kit.lightSlots() end)
+    GG.wishable(piece, function() return piece.gear and piece.gear[1] end)
     row.pieces[i] = piece
   end
   row:SetScript("OnEnter", function()
@@ -755,6 +769,7 @@ draw = function()
   tabs.groove:SetShown(player ~= nil)
   kit.showGear(player ~= nil and page == "Gear")
   GG.showTalents(page == "Talents" and player or nil, view and view.who)
+  GG.showWishes(page == "Wishlist" and player or nil)
   if page ~= "Gear" or not player then panel:Hide(); partial:SetText(""); result = nil; return end
   result = GG.stats(player, view.gear, view.who)
   drawStats(result)
@@ -779,16 +794,18 @@ local function build()
   kit.sheet(panel, "BACKGROUND", -8, 0, 0, 232, SHEET, 4, kit.tone.sheet) -- the stats
   kit.sheet(panel, "BACKGROUND", -8, 37, -SHEET - 8, 158, 60, 4, kit.tone.sheet) -- the weapons, a column on its side
   kit.sheet(panel, "BACKGROUND", -8, 240, 0, WIDTH - 240, HEIGHT, 4, kit.tone.sheet) -- enchants and sets, or the weapons they own
-  tabs.groove = kit.round(kit.stage, "BACKGROUND", 0, 760, -146, 126, 28, 4, kit.tone.hole)
+  tabs.groove = kit.round(kit.stage, "BACKGROUND", 0, 707, -146, 179, 28, 4, kit.tone.hole)
+  local x = 710
   for i, name in ipairs(PAGES) do
     local title = name
-    local tab = CreateFrame("Button", "GuildyGearPage" .. name, kit.stage)
-    tab:SetWidth(59)
+    local tab, wide = CreateFrame("Button", "GuildyGearPage" .. name, kit.stage), ({ 46, 59, 64 })[i]
+    tab:SetWidth(wide)
     tab:SetHeight(22)
-    tab:SetPoint("TOPLEFT", kit.stage, "TOPLEFT", 763 + (i - 1) * 61, -149)
-    tab.text = kit.label(tab, 12, 0, -3, 59, "CENTER")
+    tab:SetPoint("TOPLEFT", kit.stage, "TOPLEFT", x, -149)
+    x = x + wide + 2
+    tab.text = kit.label(tab, 12, 0, -3, wide, "CENTER")
     tab.text:SetText(name)
-    kit.choice(tab, 59, 22)
+    kit.choice(tab, wide, 22)
     tab:SetScript("OnClick", function() page = title; scroll = 0; kit.redraw() end)
     tabs[i] = tab
   end
@@ -862,7 +879,7 @@ local function build()
   window:SetScrollChild(inside)
   panel.none = kit.label(panel, 12, RIGHT + 4, -44, 218)
   panel.none:SetTextColor(unpack(kit.soft))
-  partial = kit.label(kit.stage, 11, 690, -153, 62, "RIGHT")
+  partial = kit.label(kit.stage, 11, 638, -153, 62, "RIGHT")
   partial:SetTextColor(kit.hexColor(kit.hue.amber))
 end
 
@@ -873,6 +890,7 @@ table.insert(GG.explain, function(add) -- what the explainer says about this pag
   if not panel then return end
   add(tabs[1], "Gear and stats")
   add(tabs[2], "Talent trees")
+  add(tabs[3], "Wanted items")
   add(partial, "Gear stats only", nil, "RIGHT")
   if not panel:IsVisible() then return end
   add(panel, "Main spec stats", nil, { 4, -select(5, large[1]:GetPoint()) - 2, 224, 82 })

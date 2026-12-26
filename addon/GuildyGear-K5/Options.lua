@@ -6,7 +6,7 @@ local _, GG = ...
 local DAYS = { "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun" }
 local WIDTH, RIGHT, ROW = 624, 610, 46 -- RIGHT: where every control ends
 local BLUE = { 0.3, 0.64, 1 } -- not the class colour: these aren't about a player
-local panel, page, bar, kit, groups, ranks, writers, times, intervals, status, lamp, write, sure
+local panel, page, bar, kit, groups, ranks, writers, tickers, times, intervals, status, lamp, write, sure
 local ROOM, scroll = 499, 0 -- how much of the page is in sight, and how far it is scrolled
 
 local function tint(surface, part) -- a card that lights up
@@ -95,6 +95,7 @@ local function draw()
   local skip = GuildyGearDB.scanner.skip or {}
   drawRanks(ranks, names, 0, function(rank) return not skip[rank] end)
   drawRanks(writers, names, 1, GG.mayNote)
+  drawRanks(tickers, names, 1, GG.mayTick)
   drawWrite()
   for _, group in ipairs(groups) do
     for _, row in ipairs(group.rows) do if row.get then row.knob:Turn(row.get(), BLUE) end end
@@ -227,7 +228,7 @@ end
 
 local function build()
   kit = GG.kit
-  groups, ranks, writers, times, intervals = {}, {}, {}, {}, {}
+  groups, ranks, writers, tickers, times, intervals = {}, {}, {}, {}, {}, {}
   panel = CreateFrame("Frame", "GuildyGearOptions", kit.frame)
   panel:SetPoint("TOPLEFT", kit.frame, "TOPLEFT", kit.edge, -48)
   panel:SetWidth(632)
@@ -265,7 +266,7 @@ local function build()
   kit.onWheel(window, function(delta) scroll = scroll - 46 * delta; layout() end)
 
   local sync = group("Sync")
-  switch(sync, "users", "Guild", "Shares your gear", "Gear, professions, talents", synced, function(on) GG.settings.sync = on end)
+  switch(sync, "users", "Guild", "Shares your gear", "Gear, professions, crafts, talents, wishlist", synced, function(on) GG.settings.sync = on end)
   local all = switch(sync, "globe", "Everything", "Shares guildmates' gear", "Armory and all inspects", GG.relays, function(on) GG.settings.relay = on end)
   all.hidden = function() return not GG.trusted(GG.me) end
   all.needs = synced
@@ -287,7 +288,7 @@ local function build()
   writers.row:SetScript("OnEnter", function() hint(writers.row, "Ranks", "Who may write notes") end)
   writers.row:SetScript("OnLeave", function() GameTooltip:Hide() end)
   for i = 1, 10 do
-    writers[i] = chip(writers.row, 92, function() GG.setNoteRank(i - 1, not GG.mayNote(i - 1)) end)
+    writers[i] = chip(writers.row, 92, function() GG.setRank("notes", i - 1, not GG.mayNote(i - 1)) end)
     kit.round(writers[i], "BACKGROUND", -1, 0, 0, 92, 22, 3, kit.tone.hole)
   end
   local profs = addRow(notes, "hammer", "Professions", "Fills guild notes")
@@ -309,6 +310,16 @@ local function build()
     for i = 1, math.min(8, #list) do GameTooltip:AddDoubleLine(list[i][1], list[i][2], 0.72, 0.75, 0.8, 1, 1, 1) end
     GameTooltip:Show()
   end)
+
+  local crafts = group("Professions")
+  tickers.row = addRow(crafts, "crown", "Ranks", "Who shares ticks")
+  tickers.row.hidden = function() return not GG.isLeader() end
+  tickers.row:SetScript("OnEnter", function() hint(tickers.row, "Ranks", "Whose ticked crafts are shared") end)
+  tickers.row:SetScript("OnLeave", function() GameTooltip:Hide() end)
+  for i = 1, 10 do
+    tickers[i] = chip(tickers.row, 92, function() GG.setRank("ticks", i - 1, not GG.mayTick(i - 1)) end)
+    kit.round(tickers[i], "BACKGROUND", -1, 0, 0, 92, 22, 3, kit.tone.hole)
+  end
 
   local scanner = group("Scanner")
   local state = addRow(scanner, "activity", "Status", "Last scan")
@@ -343,6 +354,7 @@ function GG.toggleOptions(show)
     build()
   end
   if show == nil then show = not panel:IsShown() end
+  if show then GG.toggleCrafts(false) end
   sure = nil
   panel:SetShown(show)
   kit.cover("options", show)
