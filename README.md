@@ -2,7 +2,7 @@
 
 See what everyone in your guild is wearing, without inspecting them one by one.
 
-![A guildmate's gear: how sure it is, their sets, missing enchants, talents and stats](docs/gear.png)
+![A guildmate's gear: the set they were seen wearing, estimated sets, how sure it is and missing enchants](docs/gear.png)
 
 Pick a guildmate and you see:
 
@@ -57,6 +57,7 @@ Three ways to load your guild's gear:
 | Go straight to a player | Target them and type `/gg`, or type `/gg name` |
 | See only your raid | Click **Raid** |
 | See their other items for a slot | Click the item |
+| See which items are enchanted | They have a green corner |
 | Find who wore or picked up an item | Type its name in **Search** |
 | Put everyone's professions in the guild notes | **Options**, **Notes**. Only for the guild master and the ranks they pick. This replaces the notes that are there now |
 | Make the window bigger or smaller | Hold Ctrl and scroll |
