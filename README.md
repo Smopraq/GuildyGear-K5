@@ -22,7 +22,7 @@ For World of Warcraft Classic Era 1.14.2, made for Kronos.
 4. Start the game. On the character screen, click **AddOns** and check that GuildyGear-K5 is ticked.
 5. Log in and type `/gg`.
 
-## Data sources
+## Guild sync
 
 You have to be in a guild. Your own gear shows up by itself. For the others:
 
