@@ -28,7 +28,7 @@ Three ways to load your guild's gear:
 
 - **Ask guildmates to install it too.** You then share gear, talents and professions automatically.
 - **Inspect guildmates.** What you see is saved and shared. This works with the normal inspect window and with [Examiner-K5](https://github.com/Smopraq/Examiner-K5).
-- **Or load everyone at once** with the [TwinStar Armory Scanner](#twinstar-armory-scanner).
+- **Run the [TwinStar Armory Scanner](#twinstar-armory-scanner).** This small Windows program comes with the addon. It reads your guildmates' gear from the TwinStar armory website, so they don't need the addon.
 
 Talents are exact for players who have the addon. For everyone else you see popular builds.
 
