@@ -101,9 +101,11 @@ Only one person needs to run it: the guild master, or someone in the two ranks b
 4. Right-click the icon and choose **Scan** to load everyone now. This takes at least 10 minutes for 70 players.
 5. Type `/reload` in the game to see them.
 
-Leave it running and it keeps the gear up to date: one player every 3 minutes, and everyone in the hour before a raid. Type `/reload` to see what's new.
+Leave it running and it keeps the gear up to date: one player every 3 minutes. Type `/reload` to see what's new.
 
 A green dot on the icon means it's reading. A red icon means something is wrong: point at it to see what.
+
+**The scan is finished before your raid starts.** Fill in your raid times under **Raids**, in your PC's time. One hour before each raid the scanner reads everyone again. That hour is enough for about 200 players. Keep the scanner running, and type `/reload` before the first pull to see the new gear.
 
 ![The options, with the scanner at the bottom](docs/options.png)
 
