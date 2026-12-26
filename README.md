@@ -60,12 +60,18 @@ Three ways to load your guild's gear:
 
 ## Data accuracy
 
-The addon shows what was last seen, not what a player is wearing right now.
+The addon shows what was last seen, not what a player is wearing right now. Some of it is really seen (actual), and some of it is worked out by the addon (estimated):
 
-- **Gear is saved.** You see the gear from the last scan, inspect or share. The **Accuracy** number shows how fresh it is: 100% when just seen, about 10% less each day after that.
-- **Talents can be an estimate.** They are real only for players who have the addon. For everyone else the addon picks a popular build that fits their gear, and accuracy stays at 70% or lower.
-- **Gear sets can be an estimate.** Some sets, such as fire resist, may be put together from items the player wore or picked up. They may never have worn that exact set, so accuracy stays at 50%. Sets with a green line were really seen worn.
-- **Item lists can be out of date.** They show items the player wore or picked up at some point, mostly from their armory history. They may not have them anymore.
+| Data | Actual when | Estimated when | Where you see it |
+|---|---|---|---|
+| Worn gear | Seen on the player by a scan, an inspect or their own addon | A single item wasn't seen, such as when they wore a riding item | An amber mark on the item means estimated |
+| Gear sets | The player was seen wearing the set | Put together from items they wore or picked up. They may never have worn that exact set | A green line under the set's name means actual. No line means estimated |
+| Talents | The player has the addon | Everyone else: a popular build that fits their gear | A green line such as `31/0/20 Synced 24 Dec 22:08` under the name means actual |
+| Spec | Never | Always worked out from the gear | Next to the player's name |
+| Stats | Added up from the gear shown. Talents count only if they are actual | The set is estimated, or you turned on **Options**, **Stats**, **Estimates** | Point at a stat: talents say "Estimated" or "Unknown" if they aren't actual |
+| Enchants | The item was seen worn | Never. If the item wasn't seen worn, its enchant is "Unknown" | The **Enchants** tab |
+| Professions | From the armory or the player's own addon | Never | Under the player's name |
+| Item lists | The player wore or picked up the item at some point, mostly from their armory history. They may not have it anymore | Never | Click an item, the **Weapons** tab, or **Search** |
 
 **When it updates**
 
@@ -73,13 +79,14 @@ The addon shows what was last seen, not what a player is wearing right now.
 - **Inspecting:** you see their new gear a few seconds after you inspect them.
 - **Scanner:** new gear shows up after you type `/reload`.
 
-New data replaces the old, and accuracy goes back up to 100%. Players without the addon stay at 70% at most, because their talents are still an estimate.
+New data replaces the old or estimated data.
 
-**Where you see it**
+**How accuracy works**
 
-- **Accuracy** is at the top right of the player's page, under the item level ([see the first picture](docs/gear.png)). Green is 80% or higher, amber is 50 to 79%, red is lower.
+It shows how fresh the gear is: 100% when just seen, about 10% less each day after that. New data brings it back up. While talents are estimated it stays at 70% or lower, and an estimated set stays at 50%.
+
+- The number is at the top right of the player's page, under the item level ([see the first picture](docs/gear.png)). Green is 80% or higher, amber is 50 to 79%, red is lower.
 - Point at the number to see when the gear was last seen, and "Talents estimated" or "Never seen worn" if that makes it lower.
-- A green line like `31/0/20 Synced 24 Dec 22:08` under the player's name means those are their real talents.
 - The scanner's last read is in **Options**, **Scanner**, **Status**. The time next to **Options** at the top of the window shows how new your armory data is.
 
 ## TwinStar Armory Scanner
