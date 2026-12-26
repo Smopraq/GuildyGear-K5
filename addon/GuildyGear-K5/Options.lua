@@ -129,8 +129,9 @@ local function group(title)
   return g
 end
 
-local function addRow(g, picture, text, height)
+local function addRow(g, picture, text, words, height) -- words: what the explainer says about it
   local row = CreateFrame("Button", nil, g.frame)
+  row.words = words
   row.height = height or ROW
   row:SetWidth(WIDTH)
   row:SetHeight(row.height)
@@ -142,8 +143,8 @@ local function addRow(g, picture, text, height)
   return row
 end
 
-local function switch(g, picture, text, tip, get, set) -- the whole row can be clicked
-  local row = addRow(g, picture, text)
+local function switch(g, picture, text, words, tip, get, set) -- the whole row can be clicked
+  local row = addRow(g, picture, text, words)
   row.get = get
   row.hover = kit.round(row, "BACKGROUND", 4, 4, -4, WIDTH - 8, ROW - 8, 3, { 1, 1, 1 }, 0.05)
   row.hover:Hide()
@@ -264,11 +265,11 @@ local function build()
   kit.onWheel(window, function(delta) scroll = scroll - 46 * delta; layout() end)
 
   local sync = group("Sync")
-  switch(sync, "users", "Guild", "Gear, professions, talents", synced, function(on) GG.settings.sync = on end)
-  local all = switch(sync, "globe", "Everything", "Armory and all inspects", GG.relays, function(on) GG.settings.relay = on end)
+  switch(sync, "users", "Guild", "Shares your gear", "Gear, professions, talents", synced, function(on) GG.settings.sync = on end)
+  local all = switch(sync, "globe", "Everything", "Shares guildmates' gear", "Armory and all inspects", GG.relays, function(on) GG.settings.relay = on end)
   all.hidden = function() return not GG.trusted(GG.me) end
   all.needs = synced
-  local interval = addRow(sync, "timer", "Interval")
+  local interval = addRow(sync, "timer", "Interval", "Time between updates")
   interval.needs = synced
   kit.round(interval, "BACKGROUND", 0, RIGHT - 306, -9, 306, 28, 4, kit.tone.hole)
   for i, minutes in ipairs(GG.INTERVALS) do
@@ -276,12 +277,12 @@ local function build()
     intervals[i]:SetPoint("TOPLEFT", interval, "TOPLEFT", RIGHT - 303 + (i - 1) * 60.5, -12)
     intervals[i].text:SetText(minutes .. " min")
   end
-  switch(sync, "eye", "Inspects", "Also from Examiner", function() return GG.settings.inspects ~= false end, function(on) GG.settings.inspects = on end)
+  switch(sync, "eye", "Inspects", "Saves inspected players", "Also from Examiner", function() return GG.settings.inspects ~= false end, function(on) GG.settings.inspects = on end)
 
-  switch(group("Stats"), "bars", "Estimates", "Estimated talents count", function() return GG.settings.estimates == true end, function(on) GG.settings.estimates = on or nil end)
+  switch(group("Stats"), "bars", "Estimates", "Adds estimated talents", "Estimated talents count", function() return GG.settings.estimates == true end, function(on) GG.settings.estimates = on or nil end)
 
   local notes = group("Notes")
-  writers.row = addRow(notes, "crown", "Ranks")
+  writers.row = addRow(notes, "crown", "Ranks", "Who writes notes")
   writers.row.hidden = function() return not GG.isLeader() end
   writers.row:SetScript("OnEnter", function() hint(writers.row, "Ranks", "Who may write notes") end)
   writers.row:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -289,7 +290,7 @@ local function build()
     writers[i] = chip(writers.row, 92, function() GG.setNoteRank(i - 1, not GG.mayNote(i - 1)) end)
     kit.round(writers[i], "BACKGROUND", -1, 0, 0, 92, 22, 3, kit.tone.hole)
   end
-  local profs = addRow(notes, "hammer", "Professions")
+  local profs = addRow(notes, "hammer", "Professions", "Fills guild notes")
   profs.hidden = function() return not GG.canNote() end
   write = chip(profs, 116, function()
     if not write.ready then return end
@@ -310,10 +311,10 @@ local function build()
   end)
 
   local scanner = group("Scanner")
-  local state = addRow(scanner, "activity", "Status")
+  local state = addRow(scanner, "activity", "Status", "Last scan")
   status = kit.label(state, 13, 140, -15, RIGHT - 160, "RIGHT")
   lamp = kit.round(state, "ARTWORK", 0, RIGHT - 10, -18, 10, 10, 2, { 1, 1, 1 })
-  ranks.row = addRow(scanner, "crown", "Ranks")
+  ranks.row = addRow(scanner, "crown", "Ranks", "Who gets scanned")
   for i = 1, 10 do
     ranks[i] = chip(ranks.row, 92, function()
       local config = GuildyGearDB.scanner
@@ -322,9 +323,17 @@ local function build()
     end)
     kit.round(ranks[i], "BACKGROUND", -1, 0, 0, 92, 22, 3, kit.tone.hole)
   end
-  local raids = addRow(scanner, "calendar", "Raids", 65)
+  local raids = addRow(scanner, "calendar", "Raids", "Scans before raid", 65)
   for i = 1, 7 do timeBox(raids, i) end
 end
+
+table.insert(GG.explain, function(add) -- what the explainer says about this page
+  if not panel or not panel:IsVisible() then return end
+  add(GuildyGearOptionsBack, "Back to gear")
+  for _, group in ipairs(groups) do
+    for _, row in ipairs(group.rows) do add(row, row.words, row.words == "Adds estimated talents" and "guess" or nil, { 0, 0, WIDTH, row.height }, page.window) end
+  end
+end)
 
 -- show: true or false, or nil for the other way around
 function GG.toggleOptions(show)

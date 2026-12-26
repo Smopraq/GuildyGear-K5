@@ -247,6 +247,16 @@ local function drawTree(column, tree, points, total)
   for j = used + 1, #column.lines do column.lines[j]:Hide() end
 end
 
+table.insert(GG.explain, function(add) -- what the explainer says about this page
+  if not panel or not panel:IsVisible() then return end
+  for _, column in ipairs(columns) do
+    add(column.total, "Points in tree", nil, "RIGHT")
+    for _, button in ipairs(column.icons) do
+      if button.count then add(button, button.count == 0 and "Not taken" or button.count == button.talent[3] and "Full points" or "Not full yet") end
+    end
+  end
+end)
+
 -- Called by Stats.lua. m is nil when the page isn't the one on screen.
 function GG.showTalents(m, who)
   if not m then if panel then panel:Hide() end return end

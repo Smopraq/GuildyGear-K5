@@ -868,6 +868,42 @@ end
 
 function GG.onTalents() return page == "Talents" end
 
+local RESIST_WORDS = { rfi = "Fire resistance", rna = "Nature resistance", rfr = "Frost resistance", rsh = "Shadow resistance", rar = "Arcane resistance" }
+table.insert(GG.explain, function(add) -- what the explainer says about this page
+  if not panel then return end
+  add(tabs[1], "Gear and stats")
+  add(tabs[2], "Talent trees")
+  add(partial, "Gear stats only", nil, "RIGHT")
+  if not panel:IsVisible() then return end
+  add(panel, "Main spec stats", nil, { 4, -select(5, large[1]:GetPoint()) - 2, 224, 82 })
+  local top, bottom = -select(5, small[1]:GetPoint()), -select(5, small[4]:GetPoint())
+  add(panel, "Other spec stats", nil, { 4, top - 2, 224, bottom - top + 36 })
+  for i, code in ipairs(RESISTANCES) do add(resists[i], RESIST_WORDS[code]) end
+  add(more, "Less used stats")
+  for _, stat in ipairs(rest) do add(stat, "Less used stat") end
+  add(sides.Enchants.tab, "Enchants and sets")
+  if sides.Enchants.tab.badge:IsShown() then add(sides.Enchants.tab.badge, "Missing enchants") end
+  add(sides.Weapons.tab, "All known weapons")
+  if side == "Weapons" then
+    for _, row in ipairs(arms) do
+      add(row, row.isWorn and "In this set" or "Swap it in")
+      if row:IsVisible() and GG.scan(row.gear).weapon.dps and not casts() then
+        add(row.dps, "DPS", nil, "LEFT")
+        add(row.note, "Damage, speed", nil, "LEFT")
+      end
+      add(row.kind, "Weapon type", nil, "RIGHT")
+    end
+    return
+  end
+  for _, row in ipairs(marks) do add(row, row.state == "missing" and "No enchant" or row.slot and kit.names[row.slot] .. " enchant") end
+  add(sides.unknown, "Never seen worn")
+  for _, row in ipairs(setRows) do
+    add(row.count, "Pieces worn", nil, "RIGHT", window)
+    for _, piece in ipairs(row.pieces) do add(piece, piece.gear and "Worn piece" or "Missing piece", nil, nil, window) end
+    for _, line in ipairs(row.bonuses) do add(line.box, "Active bonus", nil, nil, window) end
+  end
+end)
+
 -- Called by Window.lua whenever it has drawn a player's gear; m is nil when nobody is selected.
 function GG.showPages(m, shown)
   if not GG.kit then return end

@@ -1,5 +1,6 @@
 -- The GuildyGear window: the list of players on the left, the gear and sets of the selected one on the right.
 local _, GG = ...
+GG.explain = {} -- what the explainer says about each part of the window, see Help.lua
 
 local SLOTS = { "Head", "Neck", "Shoulder", "Shirt", "Chest", "Waist", "Legs", "Feet", "Wrist",
   "Hands", "Ring", "Ring", "Trinket", "Trinket", "Back", "Mainhand", "Offhand", "Ranged", "Tabard" }
@@ -1431,9 +1432,9 @@ local function build()
   ui.skills:Hide()
   for i = 1, CHIPS do chip(i) end
   buildColumns()
-  ui.updated = label(frame, 11, LIST + 233, -17, 300, "RIGHT")
+  ui.updated = label(frame, 11, LIST + 201, -17, 300, "RIGHT")
   ui.updated:SetTextColor(unpack(SOFT))
-  ui.percent = label(frame, 11, LIST + 233, -17, 300, "RIGHT") -- in its place while the size changes
+  ui.percent = label(frame, 11, LIST + 201, -17, 300, "RIGHT") -- in its place while the size changes
   ui.percent:Hide()
   buildPicker()
   ui.ready = true
@@ -1460,7 +1461,58 @@ local function build()
     end,
     open = function(m, index) choose(m); setIndex = index or 1; ui.search:ClearFocus(); refresh() end }
   for name, part in pairs(KIT) do GG.kit[name] = part end
+  GG.buildHelpButton(frame)
 end
+
+-- What the explainer says about the header, the list, the sets, the slots and the list of other pieces.
+local SORT_WORDS = { rank = "By guild rank", name = "By name", class = "By class", prof = "By profession", level = "By item level" }
+table.insert(GG.explain, function(add)
+  add(GuildyGearOptionsButton, "Sharing and scanner")
+  if GG.db() and GG.db().armory.stamp > 0 then add(ui.updated, "Newest armory scan", nil, "RIGHT") end
+  add(ui.search, "Player or item")
+  add(ui.switch, "Your raid only")
+  for key, button in pairs(ui.sorts) do add(button, key == "rank" and raidOnly and "By raid group" or SORT_WORDS[key]) end
+  for i, row in ipairs(ui.list) do
+    local line = lines[i + offset]
+    if line and line.m then
+      add(row, line.m.missing and "No data yet" or "Open player")
+      if sortBy == "level" and row.level:GetText() ~= "" then add(row.level, "Average item level", nil, "RIGHT") end
+    end
+  end
+  add(ui.count, raidOnly and "Players in raid" or "Players shown", nil, "LEFT")
+  if not selected or selected.missing then return end
+  add(ui.build, GG.readTalents(selected.class, selected.talents and selected.talents.text) and "Actual talents" or "Estimated spec",
+    GG.readTalents(selected.class, selected.talents and selected.talents.text) and "actual" or "guess", "LEFT")
+  add(ui.average, "Average item level", nil, "RIGHT")
+  if string.find(ui.averageLabel:GetText() or "", "FR", 1, true) then
+    ui.level = ui.level or label(ui.stage, 11, 0, 0, 100) -- to measure the word after it
+    ui.level:SetText("   iLvl")
+    ui.level:Hide()
+    local wide, word = ui.averageLabel:GetStringWidth(), ui.level:GetStringWidth()
+    add(ui.averageLabel, "Fire resist gear", nil, { 230 - wide, 0, wide - word, 16 })
+  end
+  if ui.accuracy:IsShown() then add(ui.accuracy, "Drops without updates") else add(ui.source, "You swapped items", nil, "RIGHT") end
+  for _, chip in ipairs(ui.chips) do
+    if chip.build then add(chip, "Popular build", "guess")
+    elseif chip.view then add(chip, chip.view.seen and "Actual set" or "Estimated set", chip.view.seen and "actual" or "guess") end
+  end
+  for i = 1, 19 do
+    local row = ui.gear[i]
+    add(row, row.choices and "Item swap" or row.item and "No other items" or "Nothing known")
+    if row.badge.list[1]:IsShown() then add(row, "Item level", nil, { 23, 28, 21, 16 }) end
+    if row.enchanted.list[1]:IsShown() then add(row, "Enchanted", nil, { 31, 0, 13, 13 }) end
+    if row.state then add(row, row.state[1] == "Swapped" and "Swapped item" or "Estimated item", row.state[1] ~= "Swapped" and "guess" or nil, { 0, 0, 13, 13 }) end
+  end
+  local picker = ui.picker
+  if not picker:IsVisible() then return end
+  add.over(picker)
+  add(picker.count, "Known items", nil, "RIGHT")
+  for _, row in ipairs(picker.rows) do
+    add(row, row.fold and "Wrong spec, outdated" or row.undo and "Undo swap" or "Swap it in")
+    if row.gear and row.level:GetText() ~= "" then add(row.level, "Item level", nil, "RIGHT") end
+    if string.find(row.note:GetText() or "", "%d/%d") then add(row.note, "Set pieces", nil, "RIGHT") end
+  end
+end)
 
 -- Keep the raid list current while the window is open.
 local roster = CreateFrame("Frame")

@@ -175,6 +175,19 @@ local function build()
   end
 end
 
+table.insert(GG.explain, function(add) -- what the explainer says about this page
+  if not panel or not panel:IsVisible() then return end
+  add(panel.hero.count, "Players with it", nil, "RIGHT")
+  for _, row in ipairs(panel.items) do
+    add(row, "Open item")
+    add(row.count, "Players with it", nil, "RIGHT")
+  end
+  for _, man in ipairs(panel.people) do
+    add(man, "Open player")
+    if man.who then add(man.note, man.who[2] and "Seen wearing it" or "Picked up before", nil, "RIGHT") end
+  end
+end)
+
 -- Called by Window.lua whenever the window is drawn. text is nil when the search doesn't ask for items.
 function GG.showFind(text, members)
   if not GG.kit then return end
