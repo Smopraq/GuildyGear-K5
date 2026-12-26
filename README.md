@@ -32,7 +32,7 @@ Three ways to load your guild's gear:
 
 Talents are exact for players who have the addon. For everyone else the addon shows popular builds as an estimate.
 
-## How to use it
+## In-game controls
 
 | What you want | How |
 |---|---|
