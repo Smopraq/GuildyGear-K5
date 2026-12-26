@@ -10,7 +10,7 @@ For World of Warcraft Classic Era 1.14.2, made for Kronos.
 
 ## Install
 
-1. Download [GuildyGear-K5-2.2.3.zip](https://github.com/Smopraq/GuildyGear-K5/releases/download/v2.2.3/GuildyGear-K5-2.2.3.zip).
+1. Download [GuildyGear-K5-2.5.3.zip](https://github.com/Smopraq/GuildyGear-K5/releases/download/v2.5.3/GuildyGear-K5-2.5.3.zip).
 2. Close the game.
 3. Unzip into `World of Warcraft\_classic_era_\Interface\AddOns`. You should now have the folder `AddOns\GuildyGear-K5`, with `GuildyGear-K5.toc` right inside it.
 4. Start the game. On the character screen, click **AddOns** and check that GuildyGear-K5 is ticked.
@@ -24,6 +24,7 @@ In the game: `/gg`, then **Options**.
 
 - **Scanner:** pick the ranks to scan and your raid times. The gear is loaded before the raid starts. This needs the [TwinStar Armory Scanner](#twinstar-armory-scanner).
 - **Notes:** puts everyone's professions in the public guild notes, replacing what is there now. You pick which ranks may do it.
+- **Professions:** recipes can be ticked by hand for players without the addon. You pick whose ticks are shared with the guild.
 
 ## Actual or estimated
 
@@ -73,6 +74,12 @@ It shows how fresh the gear is: 100% when just seen, about 10% less each day aft
 - **Inspect guildmates.** The addon saves the gear of everyone you inspect and shares it with the guild. This works with the normal inspect window and with [Examiner-K5](https://github.com/Smopraq/Examiner-K5).
 - **Run the [TwinStar Armory Scanner](#twinstar-armory-scanner).** This small Windows program comes with the addon. It reads your guildmates' gear from the TwinStar armory website, so they don't need the addon.
 
+## Rare recipes and wishlists
+
+- **Rare recipes:** click **Professions** under a player's name. Pick a recipe and the list on the left shows who can make it. Open each of your own profession windows once, so the addon knows your recipes.
+- **Wishlist:** pick yourself, open the **Wishlist** tab and add items by item, boss or raid name. Everyone with the addon can see your list.
+- **Who wants this item?** Hold Alt and point at any item in the game. Its tooltip shows whose wishlist it is on.
+
 ## In-game help
 
 ![Click the question mark and point at anything to see what it means](docs/explainer.gif)
@@ -92,6 +99,10 @@ Click **?** and point at anything. Click anywhere to stop.
 | See the rest of their stats | Click **More** |
 | See which items are enchanted | They have a green corner |
 | Find who wore or picked up an item | Type its name in **Search** |
+| Find who can make a rare recipe | Click **Professions** under a player's name, or type the recipe in **Search** |
+| Add an item to your wishlist | Right-click it in the window, or use **Add item** in your **Wishlist** tab |
+| See who wants an item | Hold Alt and point at it, anywhere in the game |
+| Fill in recipes for a player without the addon | Click **Prof** above the list, then right-click a profession next to their name |
 | Put everyone's professions in the guild notes | **Options**, **Notes**. Only for the guild master and the ranks they pick. This replaces the notes that are there now |
 | Make the window bigger or smaller | Hold Ctrl and scroll |
 
