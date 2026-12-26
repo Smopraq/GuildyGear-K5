@@ -22,9 +22,9 @@ For World of Warcraft Classic Era 1.14.2, made for Kronos.
 4. Start the game. On the character screen, click **AddOns** and check that GuildyGear-K5 is ticked.
 5. Log in and type `/gg`.
 
-## Guild sync
+## Guild master setup
 
-You have to be in a guild. Your own gear shows up by itself. For the others:
+Three ways to load your guild's gear:
 
 - **Ask guildmates to install it too.** You then share gear, talents and professions automatically.
 - **Inspect guildmates.** What you see is saved and shared. This works with the normal inspect window and with [Examiner-K5](https://github.com/Smopraq/Examiner-K5).
