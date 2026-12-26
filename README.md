@@ -57,6 +57,7 @@ Three ways to load your guild's gear:
 | Go straight to a player | Target them and type `/gg`, or type `/gg name` |
 | See only your raid | Click **Raid** |
 | See their other items for a slot | Click the item |
+| See the rest of their stats | Click **More** |
 | See which items are enchanted | They have a green corner |
 | Find who wore or picked up an item | Type its name in **Search** |
 | Put everyone's professions in the guild notes | **Options**, **Notes**. Only for the guild master and the ranks they pick. This replaces the notes that are there now |
