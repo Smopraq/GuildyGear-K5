@@ -105,7 +105,18 @@ Leave it running and it keeps the gear up to date: one player every 3 minutes. T
 
 A green dot on the icon means it's reading. A red icon means something is wrong: point at it to see what.
 
-**The scan is finished before your raid starts.** Fill in your raid times under **Raids**, in your PC's time. One hour before each raid the scanner reads everyone again. That hour is enough for about 200 players. Keep the scanner running, and type `/reload` before the first pull to see the new gear.
+### Automatic scan before every raid
+
+Tell the addon when you raid, and the scanner loads everyone's latest gear before the raid starts.
+
+**Example:** you raid Tuesday at 20:30. The scan starts at 19:30 and is done before 20:30.
+
+1. In the game, open **Options**. At the bottom, next to **Raids**, set the start time for each raid day.
+2. Type `/reload` to save it.
+3. Keep the scanner running on raid days.
+4. Type `/reload` just before the raid to see the new gear.
+
+Use your PC's time. One hour is enough for about 200 players.
 
 ![The options, with the scanner at the bottom](docs/options.png)
 
