@@ -2,6 +2,8 @@
 
 Your guild's gear, sets, stats and talents in one window. For WoW 1.14.2 on Kronos.
 
+![A player's gear, stats and enchants](docs/gear.png)
+
 ## Install
 
 1. Download `GuildyGear-K5-2.2.1.zip` from [Releases](https://github.com/Smopraq/GuildyGear-K5/releases).
@@ -24,6 +26,26 @@ The rest of the guild gets it in the game.
 ## Update
 
 Unzip over the old folder, but keep your own `Armory.lua`.
+
+## Pictures
+
+Made-up guild and players.
+
+**Talents**
+
+![The talents page](docs/talents.png)
+
+**Weapons**
+
+![The weapons tab](docs/weapons.png)
+
+**Everything they own for a slot**
+
+![The list of owned items for a slot](docs/pick-a-slot.png)
+
+**Who has an item**
+
+![Searching for an item](docs/search.png)
 
 ## Credits
 
