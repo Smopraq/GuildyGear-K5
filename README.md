@@ -6,7 +6,7 @@ Every guildmate's gear, stats and talents in one window. The included scanner re
 
 ![Gear, stats, talents, weapons, missing enchants and item search for every guildmate](docs/collage.png)
 
-For World of Warcraft 1.12 and 1.14, made for Kronos. Both use the same download. The 1.12 version is new and hasn't been tried in a real 1.12 game yet.
+For World of Warcraft 1.12 and 1.14, made for Kronos. It works on both, with the same download.
 
 ## Install
 
