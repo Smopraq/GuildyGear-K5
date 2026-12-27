@@ -1,7 +1,7 @@
-GuildyGear-K5 2.5.3 - gear, sets, stats, talents, rare crafts and wishlists of your guild, for the 1.14 client.
+GuildyGear-K5 2.6.0 - gear, sets, stats, talents, rare crafts and wishlists of your guild, for the 1.12 and 1.14 clients.
 
 INSTALL
-Put the GuildyGear-K5 folder in Interface\AddOns and restart the game. Type /gg to open it, or target a guildmate first.
+Put the GuildyGear-K5 folder in Interface\AddOns and restart the game. It is the same folder for a 1.12 and a 1.14 client. Type /gg to open it, or target a guildmate first.
 Ctrl and the mouse wheel over the window make it larger or smaller.
 Hold Alt while you point at any item in the game to see who in the guild has it on their wishlist.
 
@@ -40,4 +40,5 @@ icon, or look under Options in the game (WebView2 missing: install the Edge WebV
 "scanner" folder, reads slowly on purpose, and sends nothing anywhere.
 
 LibDeflate is by Haoqian He (zlib licence, see the top of its file). LibStub is in the public domain. The letters are Roboto
-(Open Font License, Media/Text.txt), the small line icons Lucide (Media/Lucide.txt).
+(Open Font License, Media/Text.txt), the small line icons Lucide (Media/Lucide.txt). The item texts for the 1.12 client
+come from wowsims (MIT licence) and the CMaNGOS database.

@@ -1,29 +1,30 @@
-## Interface: 11402
+## Interface: 11200
 ## Title: GuildyGear-K5
 ## Notes: Gear, sets, stats and talents of your guild. Type /gg
-## Version: 2.5.3
+## Version: 2.6.0
 ## OptionalDeps: Examiner, Examiner-K5
 ## SavedVariables: GuildyGearDB
-Libs\LibStub.lua
-Libs\LibDeflate.lua
-GameData.lua
-CraftData.lua
-WishData.lua
-Enchants.lua
-Items.lua
-Fit.lua
-Store.lua
+Client112\Client.lua
+Client112\Data.lua
+Client112\LibDeflate.lua
+Client112\GameData.lua
+Client112\CraftData.lua
+Client112\WishData.lua
+Client112\Enchants.lua
+Client112\Items.lua
+Client112\Fit.lua
+Client112\Store.lua
 Armory.lua
-Window.lua
-Totals.lua
-Stats.lua
-Builds.lua
-Talents.lua
-Find.lua
-Crafts.lua
-CraftPage.lua
-Wishlist.lua
-Live.lua
-Sync.lua
-Options.lua
-Help.lua
+Client112\Window.lua
+Client112\Totals.lua
+Client112\Stats.lua
+Client112\Builds.lua
+Client112\Talents.lua
+Client112\Find.lua
+Client112\Crafts.lua
+Client112\CraftPage.lua
+Client112\Wishlist.lua
+Client112\Live.lua
+Client112\Sync.lua
+Client112\Options.lua
+Client112\Help.lua

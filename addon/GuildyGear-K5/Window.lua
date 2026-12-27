@@ -670,15 +670,15 @@ local function refresh()
   end
 end
 
-local function rect(parent, layer, r, g, b, a)
-  local t = parent:CreateTexture(nil, layer)
+local function rect(parent, layer, r, g, b, a, sub)
+  local t = parent:CreateTexture(nil, layer, nil, sub)
   t:SetTexture(FLAT)
   t:SetVertexColor(r, g, b, a or 1)
   return t
 end
 
-local function box(parent, layer, x, y, width, height, r, g, b, a)
-  local t = rect(parent, layer, r, g, b, a)
+local function box(parent, layer, x, y, width, height, r, g, b, a, sub) -- sub: its place in the layer
+  local t = rect(parent, layer, r, g, b, a, sub)
   t:SetPoint("TOPLEFT", parent, "TOPLEFT", x, y)
   t:SetWidth(width)
   t:SetHeight(height)
@@ -709,10 +709,9 @@ local function sliced(parent, layer, sub, picture, x, y, width, height, corner, 
   local list, columns = {}, {}
   for i = 1, 3 do
     for j = 1, 3 do
-      local t = box(parent, layer, x + xs[i], y - ys[j], xs[i + 1] - xs[i], ys[j + 1] - ys[j], r, g, b, a)
+      local t = box(parent, layer, x + xs[i], y - ys[j], xs[i + 1] - xs[i], ys[j + 1] - ys[j], r, g, b, a or 1, sub)
       t:SetTexture("Interface\\AddOns\\GuildyGear-K5\\Media\\" .. picture)
       t:SetTexCoord(uv[i], uv[i + 1], uv[j], uv[j + 1])
-      t:SetDrawLayer(layer, sub)
       list[#list + 1] = t
       columns[#columns + 1] = i
     end
@@ -768,9 +767,8 @@ end
 -- An icon in its card: a small shadow, a glow for the few large ones, a rim in a colour and the picture with round corners. tile(r, g, b, glow) colours it.
 local function iconTile(parent, layer, x, y, size, rim)
   local function layered(sub, picture, grow, dx, dy, r, g, b, a)
-    local t = box(parent, layer, x - grow + dx, y + grow - dy, size + 2 * grow, size + 2 * grow, r, g, b, a)
+    local t = box(parent, layer, x - grow + dx, y + grow - dy, size + 2 * grow, size + 2 * grow, r, g, b, a, sub)
     if picture then t:SetTexture("Interface\\AddOns\\GuildyGear-K5\\Media\\" .. picture) end
-    t:SetDrawLayer(layer, sub)
     return t
   end
   local tile = {}
@@ -1467,9 +1465,7 @@ local function build()
   sheet(frame, "BACKGROUND", -8, 0, 0, WIDE, HIGH, 4, TONE.ground, true)
   sheet(frame, "BACKGROUND", -4, 14, -48, LIST + 18, 537, 4, TONE.sheet)
   -- The top left part of a talent tree's picture (300 wide in two files), faint on the ground.
-  local left, right = box(frame, "BACKGROUND", LIST + 36, -44, 544, 548, 1, 1, 1, 0.22), box(frame, "BACKGROUND", LIST + 580, -44, 94, 548, 1, 1, 1, 0.22)
-  left:SetDrawLayer("BACKGROUND", -5)
-  right:SetDrawLayer("BACKGROUND", -5)
+  local left, right = box(frame, "BACKGROUND", LIST + 36, -44, 544, 548, 1, 1, 1, 0.22, -5), box(frame, "BACKGROUND", LIST + 580, -44, 94, 548, 1, 1, 1, 0.22, -5)
   left:SetTexCoord(0, 1, 0, 0.92)
   right:SetTexCoord(0, 0.6875, 0, 0.92)
   ui.art = { TopLeft = left, TopRight = right }

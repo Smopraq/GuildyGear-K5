@@ -8,13 +8,13 @@ local SETTLE, AGAIN, FRESH = 20, 0.7, 6 * 3600 -- seconds after your last change
 
 local function inCombat() return UnitAffectingCombat("player") or InCombatLockdown and InCombatLockdown() end
 
--- "item:16866:2504:::::-18:..." as a gear entry
+-- "item:16866:2504:::::-18:..." as a gear entry; the 1.12 client has "item:16866:2504:18:0"
 local function readLink(link)
   local text = string.match(link or "", "item:([%-%d:]+)")
   if not text then return nil end
   local part = GG.split(text, ":")
   local id = tonumber(part[1])
-  return id and { id, "", math.abs(tonumber(part[7]) or 0), false, tonumber(part[2]) or 0 }
+  return id and { id, "", math.abs(tonumber(part[#part <= 4 and 3 or 7]) or 0), false, tonumber(part[2]) or 0 }
 end
 
 -- What a unit wears, and whether the game has given all of it yet.
