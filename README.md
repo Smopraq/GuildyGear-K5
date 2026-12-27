@@ -6,13 +6,17 @@ Every guildmate's gear, stats and talents in one window. The included scanner re
 
 ![Gear, stats, talents, weapons, missing enchants and item search for every guildmate](docs/collage.png)
 
-For World of Warcraft Classic Era 1.14.2, made for Kronos.
+For World of Warcraft 1.12 and 1.14, made for Kronos. Both use the same download. The 1.12 version is new and hasn't been tried in a real 1.12 game yet.
 
 ## Install
 
-1. Download [GuildyGear-K5-2.5.3.zip](https://github.com/Smopraq/GuildyGear-K5/releases/download/v2.5.3/GuildyGear-K5-2.5.3.zip).
+1. Download [GuildyGear-K5-2.6.0.zip](https://github.com/Smopraq/GuildyGear-K5/releases/download/v2.6.0/GuildyGear-K5-2.6.0.zip).
 2. Close the game.
-3. Unzip into `World of Warcraft\_classic_era_\Interface\AddOns`. You should now have the folder `AddOns\GuildyGear-K5`, with `GuildyGear-K5.toc` right inside it.
+3. Unzip into your AddOns folder:
+   - **1.14:** `World of Warcraft\_classic_era_\Interface\AddOns`
+   - **1.12:** `World of Warcraft\Interface\AddOns`
+
+   You should now have the folder `AddOns\GuildyGear-K5`, with `GuildyGear-K5.toc` right inside it.
 4. Start the game. On the character screen, click **AddOns** and check that GuildyGear-K5 is ticked.
 5. Log in and type `/gg`.
 
