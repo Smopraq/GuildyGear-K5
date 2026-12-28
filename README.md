@@ -10,7 +10,7 @@ For World of Warcraft 1.12 and 1.14, made for Kronos. It works on both, with the
 
 ## Install
 
-1. Download [GuildyGear-K5-2.6.0.zip](https://github.com/Smopraq/GuildyGear-K5/releases/download/v2.6.0/GuildyGear-K5-2.6.0.zip).
+1. Download [GuildyGear-K5-2.6.1.zip](https://github.com/Smopraq/GuildyGear-K5/releases/download/v2.6.1/GuildyGear-K5-2.6.1.zip).
 2. Close the game.
 3. Unzip into your AddOns folder:
    - **1.14:** `World of Warcraft\_classic_era_\Interface\AddOns`
