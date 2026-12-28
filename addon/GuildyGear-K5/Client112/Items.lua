@@ -90,6 +90,9 @@ local RULES = {
   { "Increases your chance to block attacks with a shield by " .. N .. "%%", "blo" }, { "Increases the block value of your shield by " .. N, "bv" },
   { "Increases Defense by " .. N .. ", Shadow resistance by " .. N .. " and your normal health regeneration by " .. N, "def", "rsh", "hpf" },
   { N .. " Weapon Damage", "wd" }, { N .. " All Resistances", "rall" },
+  -- as random suffixes say it: "of Sorcery", "of Healing", "of Concentration", "of Regeneration", "of Eluding", "of Blocking"
+  { N .. " Damage and Healing Spells", "sp" }, { N .. " Healing Spells", "heal" }, { N .. " mana every 5 sec", "mpf" }, { N .. " health every 5 sec", "hpf" },
+  { N .. "%% Dodge", "dod" }, { N .. "%% Block", "blo" },
 }
 local RESISTANCES = { "rfi", "rna", "rfr", "rsh", "rar" }
 for name, code in pairs({ Strength = "str", Agility = "agi", Stamina = "sta", Intellect = "int", Spirit = "spi", ["Fire Resistance"] = "rfi",
@@ -98,6 +101,7 @@ for name, code in pairs({ Strength = "str", Agility = "agi", Stamina = "sta", In
 end
 for name, code in pairs({ Fire = "dfi", Nature = "dna", Frost = "dfr", Shadow = "dsh", Arcane = "dar", Holy = "dho" }) do
   RULES[_len(RULES) + 1] = { "Increases damage done by " .. name .. " spells and effects by up to " .. N, code }
+  RULES[_len(RULES) + 1] = { N .. " " .. name .. " Spell Damage", code } -- "of Shadow Wrath"
 end
 for name, code in pairs({ Axes = "kax", ["Two%-handed Axes"] = "kta", Swords = "ksw", ["Two%-handed Swords"] = "kts", Maces = "kma", ["Two%-handed Maces"] = "ktm",
   Daggers = "kda", Bows = "kbo", Guns = "kgu", Crossbows = "kcr", ["Fist Weapons"] = "kfi", Staves = "kst" }) do

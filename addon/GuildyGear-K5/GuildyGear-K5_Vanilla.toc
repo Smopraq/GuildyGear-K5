@@ -1,7 +1,7 @@
 ## Interface: 11402
 ## Title: GuildyGear-K5
 ## Notes: Gear, sets, stats and talents of your guild. Type /gg
-## Version: 2.6.0
+## Version: 2.6.1
 ## OptionalDeps: Examiner, Examiner-K5
 ## SavedVariables: GuildyGearDB
 Libs\LibStub.lua

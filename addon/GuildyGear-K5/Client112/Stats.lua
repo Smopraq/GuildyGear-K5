@@ -196,16 +196,15 @@ function L.valueText(r, code)
   return text .. (row[3] == "%" and "%" or ""), value
 end
 
--- The spells the gear is best in. Shamans do most of their damage with nature.
+-- The school of magic with the highest total, which is the spell power that is shown. When several have the same it is that of the spec.
 L.SPEC_SCHOOL = { Frost = "dfr", Fire = "dfi", ["SM/Ruin"] = "dsh", Shadow = "dsh", Elemental = "dna" }
-function L.bestSchool(r) -- the school of the spec, or else the one the gear has most of
-  if L.SPEC_SCHOOL[L.view.who.spec or ""] then return L.SPEC_SCHOOL[L.view.who.spec] end
-  if L.player.class == "Shaman" and (r.total.dna or 0) > 0 then return "dna" end
-  local best, most = "sp", 0
+function L.bestSchool(r)
+  local best = L.SPEC_SCHOOL[L.view.who.spec or ""] or L.player.class == "Shaman" and (r.total.dna or 0) > 0 and "dna" or "sp"
+  local most = best == "sp" and 0 or r.total[best] or 0
   for _, school in ipairs(L.SCHOOLS) do if (r.total[school] or 0) > most then best, most = school, r.total[school] end end
   return best
 end
-
+function L.isSchool(code) return code == "sp" or L.ROWS[code][2][3] == code end -- "sp" is that of every school
 
 -- The codes of the three large and the six small numbers, and of what is folded.
 function L.summary(r)
@@ -232,11 +231,13 @@ end
 
 -- What a number is made of: the character itself, the gear in green, the talents in gold.
 L.GOLD, L.GREEN = { 0.86, 0.69, 0.25 }, { 0.38, 0.8, 0.57 }
-function L.showSources(owner, code)
+function L.showSources(owner, code, power) -- power: it is shown as the spell power
   if not L.result or not code then return end
   local row, text = L.ROWS[code], (L.valueText(L.result, code))
+  local name = L.FULL[code] or row[1]
+  if power then name = "Spell power" .. (code ~= "sp" and (L.result.total[code] or 0) > 0 and " (" .. row[1] .. ")" or "") end
   GameTooltip:SetOwner(owner, "ANCHOR_RIGHT")
-  GameTooltip:AddDoubleLine(L.FULL[code] or row[1], text, 1, 1, 1, 1, 1, 1)
+  GameTooltip:AddDoubleLine(name, text, 1, 1, 1, 1, 1, 1)
   local places, sign = row[3] == "%" and 2 or 1, row[3] == "%" and "%" or ""
   for _, kind in ipairs({ "base", "gear", "talent" }) do
     local c = kind == "base" and L.kit.soft or kind == "talent" and L.GOLD or L.GREEN
@@ -292,7 +293,7 @@ function L.statOf(parent, size, width, style)
     stat.value:SetTextColor(unpack(value > 0 and L.kit.ink or L.kit.off))
     if stat.name then stat.name:SetText(stat.bare and "" or L.NAMED[code] or L.nameOf(code)) end
   end
-  stat:SetScript("OnEnter", function() stat.hover:Show(); L.showSources(stat, stat.code) end)
+  stat:SetScript("OnEnter", function() stat.hover:Show(); L.showSources(stat, stat.code, stat.power) end)
   stat:SetScript("OnLeave", function() stat.hover:Hide(); GameTooltip:Hide() end)
   return stat
 end
@@ -331,7 +332,8 @@ function L.drawStats(r)
   if open then top, mid, step, low, fold = 6 + 0.1 * air, 91 + 0.25 * air, 32 + 0.1 * air, 157 + 0.6 * air, 180 + 0.8 * air end
   for i, stat in ipairs(L.large) do
     stat:Set(first[i])
-    stat.word:SetText(first[i] == "rfi" and "Resist" or L.nameOf(first[i]))
+    stat.power = L.casts() and L.isSchool(first[i])
+    stat.word:SetText(first[i] == "rfi" and "Resist" or stat.power and "Spell power" or L.nameOf(first[i]))
     stat.value:SetTextColor(L.kit.vivid(unpack(L.kit.accent)))
     stat:Put(8 + (i - 1) * 72, -top)
   end

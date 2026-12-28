@@ -311,7 +311,7 @@ local natives = {}
 local function native(frame, kind) -- the client's own functions for this kind of frame
   if not natives[kind] then
     local list = {}
-    for _, name in ipairs({ "SetScript", "RegisterEvent", "CreateTexture", "CreateFontString", "SetFrameLevel", "SetFrameStrata", "GetPoint", "SetVerticalScroll", "SetScrollChild" }) do list[name] = frame[name] end
+    for _, name in ipairs({ "SetScript", "RegisterEvent", "CreateTexture", "CreateFontString", "SetFrameLevel", "SetFrameStrata", "GetPoint", "SetVerticalScroll", "SetScrollChild", "SetScale" }) do list[name] = frame[name] end
     natives[kind] = list
   end
   return natives[kind]
@@ -342,6 +342,68 @@ end
 
 local function setShown(self, on) if on then self:Show() else self:Hide() end end
 local function setGrey(self, on) return self.greyOf(self, on and 1 or nil) end
+
+-- This client draws no letter larger than 32 pixels on the screen: a larger text stays that small. So such a text gets the largest font that
+-- is still drawn whole and is stretched to its size. The client forgets the stretching when something else about the text changes.
+local ceilings, sized, probe = {}, {}, nil
+
+local function ceiling(font, scale) -- the largest size that is drawn whole at this scale; nil when that can't be told
+  local key = font .. S.format("%.3f", scale)
+  if ceilings[key] then return ceilings[key] end
+  if not probe then
+    local frame = CreateFrame("Frame", nil, UIParent)
+    probe = frame:CreateFontString(nil, "OVERLAY")
+    probe:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 0, 0)
+    probe:SetHeight(40)
+    probe:SetAlpha(0)
+    probe.frame = frame
+  end
+  probe.frame:SetScale(scale / UIParent:GetEffectiveScale())
+  local most, last = nil, 0
+  for size = 6, 40 do
+    probe:SetFont(font, size)
+    if not probe:GetFont() then return nil end
+    probe:SetText("HHHHHHHHHH")
+    local width = probe:GetStringWidth() or 0
+    if width > last + 0.01 then most, last = size, width end
+  end
+  probe:SetText("")
+  ceilings[key] = most and most - 1 -- the last one that grew can be cut off already
+  return ceilings[key]
+end
+
+local function fitText(text) -- the font and the stretching for the size it should have
+  local f = text.sizing
+  if not f.size then return end
+  f.scale = text:GetParent():GetEffectiveScale()
+  local most = ceiling(f.font, f.scale)
+  if most and f.size > most then
+    f.native.SetFont(text, f.font, most)
+    f.native.SetTextHeight(text, f.size)
+    f.high = true
+  else
+    if f.high then f.native.SetTextHeight(text, f.size) end
+    f.native.SetFont(text, f.font, f.size)
+    f.high = false
+  end
+end
+
+local function sizeable(text)
+  local own = { SetFont = text.SetFont, SetTextHeight = text.SetTextHeight }
+  text.sizing = { native = own }
+  sized[len(sized) + 1] = text
+  function text:SetFont(font, size)
+    self.sizing.font, self.sizing.size = font, size
+    fitText(self)
+  end
+  for _, name in ipairs({ "SetText", "SetTextColor", "SetJustifyH", "SetWidth", "SetHeight", "SetShadowColor", "SetShadowOffset" }) do
+    local run = text[name]
+    text[name] = function(self, ...)
+      run(self, unpack(arg))
+      if self.sizing.high then own.SetTextHeight(self, self.sizing.size) end
+    end
+  end
+end
 
 local F = {} -- what the addon's frames do in another way than this client's
 F.SetShown = setShown
@@ -376,7 +438,12 @@ end
 function F:CreateFontString(name, layer)
   local text = info[self].native.CreateFontString(self, name, layer)
   text.SetShown = setShown
+  sizeable(text)
   return text
+end
+function F:SetScale(scale)
+  info[self].native.SetScale(self, scale)
+  for _, text in ipairs(sized) do if text.sizing.size and text.sizing.scale ~= text:GetParent():GetEffectiveScale() then fitText(text) end end
 end
 function F:GetFrameLevel() return info[self].level end
 function F:SetFrameLevel(level)
