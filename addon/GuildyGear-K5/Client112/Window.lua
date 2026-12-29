@@ -474,7 +474,7 @@ function L.refreshPicker(m, view, gear)
   local many = math.min(total, L.CHOICES)
   L.pickOffset = math.max(0, math.min(L.pickOffset, total - many))
   picker:ClearAllPoints()
-  picker:SetPoint("TOPLEFT", L.ui.stage, "TOPLEFT", L.ui.gear[L.pickSlot].left and 330 or 512, -L.TOP)
+  picker:SetPoint("TOPLEFT", L.ui.stage, "TOPLEFT", L.ui.gear[L.pickSlot].right and 258 or 330, -L.TOP) -- beside its column; over the weapons
   picker.title:SetText(L.SLOTS[L.pickSlot] .. L.color(L.HUE.soft, "   Owned"))
   picker.count:SetText(_len(pieces))
   for i, row in ipairs(picker.rows) do
@@ -976,7 +976,7 @@ function L.gearIcon(slot, x, y, size)
   end)
   row:SetScript("OnEnter", function()
     row.lit:SetVertexColor(1, 1, 1, 0.18)
-    GameTooltip:SetOwner(row, row.left and "ANCHOR_LEFT" or "ANCHOR_RIGHT") -- away from the middle, where the item's effect lights up
+    GameTooltip:SetOwner(row, row.column and "ANCHOR_LEFT" or "ANCHOR_RIGHT") -- away from the enchants, where the item's effect lights up
     if row.link then GameTooltip:SetHyperlink(row.link) else GameTooltip:SetText(L.SLOTS[slot], 1, 1, 1) end
     if row.state then GameTooltip:AddLine(row.state[1], row.state[2], row.state[3], row.state[4]) end
     if (row.more or 0) > 0 then -- counts what makes sense in this set
@@ -1415,16 +1415,17 @@ function L.buildSorts()
 end
 
 function L.buildColumns()
-  L.ui.sheets = {} -- a column of icons on each side; Stats.lua fills the middle
+  L.ui.sheets = {} -- a column of icons on each side of the stats, which Stats.lua makes, with the enchants to the right of it all
   local function under(x, y, width, height)
     local _, all = L.sheet(L.ui.stage, "BACKGROUND", 0, x, y, width, height, 4, L.TONE.sheet)
     L.ui.sheets[_len(L.ui.sheets) + 1] = all
   end
-  for i, x in ipairs({ 262, 826 }) do
+  for i, x in ipairs({ 262, 570 }) do
     under(x, -L.TOP, 60, L.TALL)
     for n, slot in ipairs(i == 1 and L.LEFT or L.RIGHT) do
       L.gearIcon(slot, x + 8, -L.TOP - 8 - (n - 1) * L.STEP, 44)
-      L.ui.gear[slot].left = i == 1
+      L.ui.gear[slot].column, L.ui.gear[slot].right = true, i == 2
+      L.ui.gear[slot]:SetFrameLevel(L.ui.stage:GetFrameLevel() + 14) -- above the panel of Stats.lua, which reaches under it
     end
   end
   for i, slot in ipairs(L.WEAPONS) do -- on their own strip under the stats, in line with the last icons on the sides

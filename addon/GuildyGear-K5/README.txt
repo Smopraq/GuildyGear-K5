@@ -1,4 +1,4 @@
-GuildyGear-K5 2.6.1 - gear, sets, stats, talents, rare crafts and wishlists of your guild, for the 1.12 and 1.14 clients.
+GuildyGear-K5 2.6.2 - gear, sets, stats, talents, rare crafts and wishlists of your guild, for the 1.12 and 1.14 clients.
 
 INSTALL
 Put the GuildyGear-K5 folder in Interface\AddOns and restart the game. It is the same folder for a 1.12 and a 1.14 client. Type /gg to open it, or target a guildmate first.

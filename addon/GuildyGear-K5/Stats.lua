@@ -116,8 +116,8 @@ end
 -- Less is more: per role three large numbers, six small ones and the resistances. What else helps the role is folded under "More",
 -- what doesn't isn't shown at all. Icons instead of words; the name is in the hover, with what the number is made of.
 
-local PAGES, WIDTH, HEIGHT = { "Gear", "Talents", "Wishlist" }, 488, 403
-local SHEET, RIGHT, WIDE = 335, 248, 224 -- how high the stats are, where the enchants start and how wide those are
+local PAGES, WIDTH, HEIGHT = { "Gear", "Talents", "Wishlist" }, 556, 403
+local SHEET, RIGHT, WIDE = 335, 316, 224 -- how high the stats are, where the enchants start (past the second column of icons) and how wide those are
 local ARM, ARMS, FOLD, LINE = 35, 10, 26, 23 -- the height of a weapon and how many are in sight, the height of a bar that folds and of an enchant
 local SIDES = { "Enchants", "Weapons" } -- the tabs of the card on the right
 local page, side, scroll, player, view, result = "Gear", "Enchants", 0, nil, nil, nil
@@ -795,7 +795,7 @@ local function build()
   end)
   kit.sheet(panel, "BACKGROUND", -8, 0, 0, 232, SHEET, 4, kit.tone.sheet) -- the stats
   kit.sheet(panel, "BACKGROUND", -8, 37, -SHEET - 8, 158, 60, 4, kit.tone.sheet) -- the weapons, a column on its side
-  kit.sheet(panel, "BACKGROUND", -8, 240, 0, WIDTH - 240, HEIGHT, 4, kit.tone.sheet) -- enchants and sets, or the weapons they own
+  kit.sheet(panel, "BACKGROUND", -8, RIGHT - 8, 0, WIDTH - RIGHT + 8, HEIGHT, 4, kit.tone.sheet) -- enchants and sets, or the weapons they own
   tabs.groove = kit.round(kit.stage, "BACKGROUND", 0, 707, -146, 179, 28, 4, kit.tone.hole)
   local x = 710
   for i, name in ipairs(PAGES) do
