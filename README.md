@@ -114,7 +114,7 @@ Click **?** and point at anything. Click anywhere to stop.
 
 ## TwinStar Armory Scanner
 
-**_ !! Currently the scanner is being picked up by windows defender as a false positive. The scanner is optional and the Clients will also share data to each other over time, the scraper can just access a lot more data from Twinstar directly. !! _**
+**_Currently the scanner is being picked up by windows defender as a false positive. The scanner is optional and the Clients will also share data to each other over time, the scraper can just access a lot more data from Twinstar directly._**
 
 Loads your whole guild's gear from the [TwinStar armory](https://armory.twinstar-wow.com), also for players without the addon. It's a small Windows program with its own download.
 
