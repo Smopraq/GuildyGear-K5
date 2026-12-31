@@ -2,7 +2,7 @@
 
 ### Know your raid before the first pull.
 
-Every guildmate's gear, stats and talents in one window. The included scanner reads the TwinStar armory and finishes a fresh scan before raid time.
+Every guildmate's gear, stats and talents in one window. The optional scanner reads the TwinStar armory and finishes a fresh scan before raid time.
 
 ![Gear, stats, talents, weapons, missing enchants and item search for every guildmate](docs/collage.png)
 
@@ -10,7 +10,7 @@ For World of Warcraft 1.12 and 1.14, made for Kronos. It works on both, with the
 
 ## Install
 
-1. Download [GuildyGear-K5-2.6.1.zip](https://github.com/Smopraq/GuildyGear-K5/releases/download/v2.6.1/GuildyGear-K5-2.6.1.zip).
+1. Download [GuildyGear-K5-2.6.2.zip](https://github.com/Smopraq/GuildyGear-K5/releases/download/v2.6.2/GuildyGear-K5-2.6.2.zip).
 2. Close the game.
 3. Unzip into your AddOns folder:
    - **1.14:** `World of Warcraft\_classic_era_\Interface\AddOns`
@@ -76,7 +76,7 @@ It shows how fresh the gear is: 100% when just seen, about 10% less each day aft
 
 - **Ask your guildmates to install the addon.** Everyone who has it shares their gear, talents and professions with the guild automatically.
 - **Inspect guildmates.** The addon saves the gear of everyone you inspect and shares it with the guild. This works with the normal inspect window and with [Examiner-K5](https://github.com/Smopraq/Examiner-K5).
-- **Run the [TwinStar Armory Scanner](#twinstar-armory-scanner).** This small Windows program comes with the addon. It reads your guildmates' gear from the TwinStar armory website, so they don't need the addon.
+- **Run the [TwinStar Armory Scanner](#twinstar-armory-scanner).** This small Windows program is a separate download. It reads your guildmates' gear from the TwinStar armory website, so they don't need the addon.
 
 ## Rare recipes and wishlists
 
@@ -114,15 +114,16 @@ Click **?** and point at anything. Click anywhere to stop.
 
 ## TwinStar Armory Scanner
 
-Loads your whole guild's gear from the [TwinStar armory](https://armory.twinstar-wow.com), also for players without the addon. It's a small Windows program that comes in the zip.
+Loads your whole guild's gear from the [TwinStar armory](https://armory.twinstar-wow.com), also for players without the addon. It's a small Windows program with its own download.
 
 Only one person needs to run it: the guild master, or someone in the two ranks below. The addon passes the result on to everyone else.
 
 1. In the game, type `/gg` and click **Options**. Under **Scanner**, pick the ranks to load and fill in your raid times.
 2. Type `/reload`. This saves your choices.
-3. Open the `AddOns\GuildyGear-K5` folder and double-click `GuildyGear Scanner.exe`. No window opens. You get an icon next to the Windows clock.
-4. Right-click the icon and choose **Scan** to load everyone now. This takes at least 10 minutes for 70 players.
-5. Type `/reload` in the game to see them.
+3. Download [GuildyGear-K5-Scanner-2.6.2.zip](https://github.com/Smopraq/GuildyGear-K5/releases/download/v2.6.2/GuildyGear-K5-Scanner-2.6.2.zip) and unzip it into the same `AddOns` folder as the addon.
+4. Open the `AddOns\GuildyGear-K5` folder and double-click `GuildyGear Scanner.exe`. No window opens. You get an icon next to the Windows clock.
+5. Right-click the icon and choose **Scan** to load everyone now. This takes at least 10 minutes for 70 players.
+6. Type `/reload` in the game to see them.
 
 Leave it running and it keeps the gear up to date: one player every 3 minutes. Type `/reload` to see what's new.
 
