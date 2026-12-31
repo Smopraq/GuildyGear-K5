@@ -33,7 +33,8 @@ Items you get are ticked off. Everyone with the addon can see your list, and who
 
 THE SCANNER APP (only for one officer: the Guild Leader or one of the two ranks below)
 1. Log in once with the addon, set the ranks to read and your raid times under Options, and type /reload.
-2. Double-click "GuildyGear Scanner.exe" in this folder. It only shows an icon in the tray, next to the clock.
+2. Download GuildyGear-K5-Scanner from github.com/Smopraq/GuildyGear-K5/releases and unzip it into the same AddOns folder.
+   Then double-click "GuildyGear Scanner.exe" in this folder. It only shows an icon in the tray, next to the clock.
 3. It reads one player every three minutes, and everyone in the hour before a raid. Type /reload in the game to load what it found.
 Right-click the icon for: Scan (read everyone now), Open GuildyGear folder, Close. Green dot: reading. Red: something is wrong; point at the
 icon, or look under Options in the game (WebView2 missing: install the Edge WebView2 Runtime from Microsoft). It uses the browser that is part of Windows (Edge WebView2), keeps its own files in the
